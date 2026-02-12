@@ -9,6 +9,8 @@ import { EmployeeDetailsPage } from './features/employees/pages/EmployeeDetailsP
 import { PositionListPage } from './features/positions/pages/PositionListPage';
 import { CompanyListPage } from './features/companies/pages/CompanyListPage';
 import { LocationListPage } from './features/locations/pages/LocationListPage';
+import { LanguageListPage } from './features/languages/pages/LanguageListPage';
+import { UserListPage } from './features/users/pages/UserListPage';
 
 function HomePage(): React.ReactElement {
   return (
@@ -55,6 +57,8 @@ function App(): React.ReactElement {
           <Route path="/employees" element={<EmployeeListPage />} />
           <Route path="/employees/:id" element={<EmployeeDetailsPage />} />
           <Route path="/positions" element={<PositionListPage />} />
+          <Route path="/users" element={<UserListPage />} />
+          <Route path="/languages" element={<LanguageListPage />} />
         </Route>
 
         <Route path="/forbidden" element={<ForbiddenPage />} />

@@ -1,0 +1,161 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { FiPlus, FiSearch, FiEdit, FiTrash2 } from 'react-icons/fi';
+import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/ui/Input';
+import { Table } from '../../../components/ui/Table';
+import { Badge } from '../../../components/ui/Badge';
+import { Modal } from '../../../components/ui/Modal';
+import { LanguageForm } from '../components/LanguageForm';
+import { languageService } from '../../../services/language.service';
+import type { LanguageResponseDto } from '../../../types/api.types';
+import toast from 'react-hot-toast';
+
+export function LanguageListPage() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingLanguage, setEditingLanguage] = useState<LanguageResponseDto | null>(null);
+  const [search, setSearch] = useState('');
+
+  const { data: languages, isLoading, refetch } = useQuery({
+    queryKey: ['languages'],
+    queryFn: () => languageService.getAllLanguages(),
+  });
+
+  // Filter languages by search term
+  const filteredLanguages = languages?.filter(
+    (language) =>
+      language.code.toLowerCase().includes(search.toLowerCase()) ||
+      language.name.toLowerCase().includes(search.toLowerCase())
+  ) || [];
+
+  const handleCreate = () => {
+    setEditingLanguage(null);
+    setIsModalOpen(true);
+  };
+
+  const handleEdit = (language: LanguageResponseDto) => {
+    setEditingLanguage(language);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('Are you sure you want to delete this language?')) return;
+
+    try {
+      await languageService.deleteLanguage(id);
+      toast.success('Language deleted successfully');
+      refetch();
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to delete language');
+    }
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setEditingLanguage(null);
+    refetch();
+  };
+
+  const columns = [
+    {
+      key: 'code',
+      header: 'Code',
+      render: (language: LanguageResponseDto) => (
+        <Badge variant="info" className="font-mono">
+          {language.code}
+        </Badge>
+      ),
+    },
+    {
+      key: 'name',
+      header: 'Name',
+      render: (language: LanguageResponseDto) => (
+        <div className="font-medium">{language.name}</div>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: (language: LanguageResponseDto) => (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleEdit(language);
+            }}
+            className="text-blue-600 hover:text-blue-800"
+          >
+            <FiEdit className="h-4 w-4" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(language.id);
+            }}
+            className="text-red-600 hover:text-red-800"
+          >
+            <FiTrash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">Languages</h1>
+        <Button onClick={handleCreate}>
+          <FiPlus className="mr-2 h-4 w-4" />
+          Create Language
+        </Button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <div className="flex-1 relative">
+          <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Input
+            placeholder="Search by code or name..."
+            value={search}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="text-center py-12">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
+          <p className="mt-2 text-gray-500">Loading languages...</p>
+        </div>
+      ) : (
+        <>
+          <Table
+            data={filteredLanguages}
+            columns={columns}
+            emptyMessage="No languages found"
+          />
+
+          {filteredLanguages.length > 0 && (
+            <p className="text-sm text-gray-500">
+              Showing {filteredLanguages.length} language{filteredLanguages.length !== 1 ? 's' : ''}
+            </p>
+          )}
+        </>
+      )}
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleModalClose}
+        title={editingLanguage ? 'Edit Language' : 'Create Language'}
+        size="md"
+      >
+        <LanguageForm
+          language={editingLanguage || undefined}
+          onSuccess={handleModalClose}
+          onCancel={handleModalClose}
+        />
+      </Modal>
+    </div>
+  );
+}
