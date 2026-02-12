@@ -102,12 +102,7 @@ export default function Navigation() {
   const { session } = useSession();
   const userRole = session?.role;
 
-  // Debug: Log session and role
-  console.log('Navigation - Session:', session);
-  console.log('Navigation - User Role:', userRole);
-
   if (!userRole) {
-    console.log('Navigation - No user role, returning null');
     return null;
   }
 
@@ -116,10 +111,8 @@ export default function Navigation() {
     ? navItems 
     : navItems.filter((item) => item.roles.includes(userRole));
 
-  console.log('Navigation - Visible items:', visibleItems.map(i => i.label));
-
   return (
-    <nav className="flex flex-col p-2">
+    <nav className="flex flex-col p-3">
       {visibleItems.map((item) => {
         const Icon = item.icon;
         return (
@@ -127,15 +120,15 @@ export default function Navigation() {
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-2 rounded mb-1 transition-colors ${
+              `flex items-center gap-3 px-4 py-3 rounded-lg mb-1 transition-all duration-200 ${
                 isActive
-                  ? 'bg-gray-700 text-white'
-                  : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                  ? 'bg-menu-active text-white shadow-md'
+                  : 'text-gray-300 hover:bg-blue-800 hover:text-white'
               }`
             }
           >
             <Icon className="h-5 w-5" />
-            <span>{item.label}</span>
+            <span className="font-medium">{item.label}</span>
           </NavLink>
         );
       })}

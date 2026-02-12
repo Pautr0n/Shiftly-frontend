@@ -7,6 +7,8 @@ import MainLayout from './layouts/MainLayout';
 import { EmployeeListPage } from './features/employees/pages/EmployeeListPage';
 import { EmployeeDetailsPage } from './features/employees/pages/EmployeeDetailsPage';
 import { PositionListPage } from './features/positions/pages/PositionListPage';
+import { CompanyListPage } from './features/companies/pages/CompanyListPage';
+import { LocationListPage } from './features/locations/pages/LocationListPage';
 
 function HomePage(): React.ReactElement {
   return (
@@ -48,6 +50,8 @@ function App(): React.ReactElement {
           }
         >
           <Route path="/" element={<HomePage />} />
+          <Route path="/companies" element={<CompanyListPage />} />
+          <Route path="/locations" element={<LocationListPage />} />
           <Route path="/employees" element={<EmployeeListPage />} />
           <Route path="/employees/:id" element={<EmployeeDetailsPage />} />
           <Route path="/positions" element={<PositionListPage />} />

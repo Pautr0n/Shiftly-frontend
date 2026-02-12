@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
+import { Input } from '../../../components/ui/Input';
+import { Button } from '../../../components/ui/Button';
 
 export function LoginPage(): React.ReactElement {
   const navigate = useNavigate();
@@ -8,6 +10,7 @@ export function LoginPage(): React.ReactElement {
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   useEffect(() => {
@@ -18,7 +21,8 @@ export function LoginPage(): React.ReactElement {
 
   useEffect(() => {
     setValidationError('');
-  }, [username, password]);
+    clearError();
+  }, [username, password, clearError]);
 
   const validateForm = (): boolean => {
     if (!username.trim()) {
@@ -49,40 +53,90 @@ export function LoginPage(): React.ReactElement {
   };
 
   return (
-    <div>
-      <h1>Login</h1>
+    <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-background p-4">
+      {/* Login Card */}
+      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+        {/* Title */}
+        <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
+          Shifterizator
+        </h1>
 
-      {error && <p>{error}</p>}
-      {validationError && <p>{validationError}</p>}
+        {/* Error Messages */}
+        {(error || validationError) && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
+            {error || validationError}
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor='username'>Username</label>
-          <input
-            id='username'
-            type='text'
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+        {/* Login Form */}
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Username Input */}
+          <div>
+            <Input
+              id="username"
+              type="text"
+              label="Username"
+              value={username}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+              disabled={isLoading}
+              autoFocus
+              error={validationError && !username.trim() ? validationError : undefined}
+            />
+          </div>
+
+          {/* Password Input */}
+          <div>
+            <Input
+              id="password"
+              type="password"
+              label="Password"
+              value={password}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+              disabled={isLoading}
+              error={validationError && username.trim() && !password.trim() ? validationError : undefined}
+            />
+          </div>
+
+          {/* Remember Me & Forgot Password */}
+          <div className="flex items-center justify-between">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 text-accent border-gray-300 rounded focus:ring-accent"
+                disabled={isLoading}
+              />
+              <span className="text-sm text-gray-700">Remember me</span>
+            </label>
+
+            <a
+              href="#"
+              className="text-sm text-accent hover:text-blue-600 hover:underline"
+              onClick={(e) => {
+                e.preventDefault();
+                // TODO: Implement forgot password
+              }}
+            >
+              Forgot password?
+            </a>
+          </div>
+
+          {/* Login Button */}
+          <Button
+            type="submit"
             disabled={isLoading}
-            autoFocus
-          />
-        </div>
+            className="w-full bg-accent hover:bg-[#38d9c9] text-white font-semibold py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+          >
+            {isLoading ? 'Signing in...' : 'Login'}
+          </Button>
+        </form>
+      </div>
 
-        <div>
-          <label htmlFor='password'>Password</label>
-          <input
-            id='password'
-            type='password'
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            disabled={isLoading}
-          />
-        </div>
-
-        <button type='submit' disabled={isLoading}>
-          {isLoading ? 'Signing in...' : 'Sign In'}
-        </button>
-      </form>
+      {/* Footer */}
+      <footer className="mt-8 text-sm text-gray-500">
+        Copyright © 2024 Shifterizator
+      </footer>
     </div>
   );
 }
