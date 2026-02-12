@@ -1,4 +1,4 @@
-import { ReactNode, ButtonHTMLAttributes } from 'react';
+import type { ReactNode, ButtonHTMLAttributes } from 'react';
 import { FiEdit, FiTrash2, FiUsers, FiKey } from 'react-icons/fi';
 import { cn } from '../../utils/cn';
 
@@ -14,22 +14,22 @@ export interface ActionButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 const variantConfig = {
   edit: {
     icon: FiEdit,
-    defaultClassName: 'text-action-edit hover:text-action-edit-hover',
+    defaultClassName: 'text-[#007BFF] hover:text-[#0056B3]',
     label: 'Edit',
   },
   delete: {
     icon: FiTrash2,
-    defaultClassName: 'text-action-delete hover:text-action-delete-hover',
+    defaultClassName: 'text-[#DC3545] hover:text-[#C82333]',
     label: 'Delete',
   },
   assign: {
     icon: FiUsers,
-    defaultClassName: 'text-action-assign hover:text-action-assign-hover',
+    defaultClassName: 'text-[#28A745] hover:text-[#218838]',
     label: 'Assign',
   },
   reset: {
     icon: FiKey,
-    defaultClassName: 'text-action-reset hover:text-action-reset-hover',
+    defaultClassName: 'text-[#6C757D] hover:text-[#5A6268]',
     label: 'Reset',
   },
 };
@@ -42,7 +42,7 @@ export function ActionButton({
   ...props
 }: ActionButtonProps) {
   const config = variantConfig[variant];
-  const IconComponent = icon || config.icon;
+  const IconComponent = (icon || config.icon) as React.ComponentType<{ className?: string }>;
   const displayLabel = label || config.label;
 
   return (

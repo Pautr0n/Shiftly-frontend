@@ -7,25 +7,35 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ variant, open, onClose }: SidebarProps) {
-  const baseClasses = "bg-sidebar text-white w-64 flex flex-col shadow-lg";
+  const baseClasses = "bg-[#1A2B42] text-white w-64 flex flex-col shadow-lg";
   const desktopClasses = "hidden md:flex";
   const mobileClasses = open ? "fixed inset-0 z-50 md:hidden" : "hidden";
 
   return (
     <aside className={`${baseClasses} ${variant === "desktop" ? desktopClasses : mobileClasses}`}>
       {/* Logo and App Name */}
-      <div className="p-6 border-b border-sidebar/20">
+      <div className="p-6 border-b border-white/10">
         <div className="flex items-center gap-3">
           <img 
             src="/logo.png" 
             alt="Shifterizator Logo" 
-            className="h-8 w-8 object-contain"
+            className="h-14 w-14 object-contain flex-shrink-0"
             onError={(e) => {
-              // Fallback if logo doesn't exist
-              e.currentTarget.style.display = 'none';
+              // Fallback if logo doesn't exist - show placeholder
+              const parent = e.currentTarget.parentElement;
+              if (parent && !parent.querySelector('.logo-placeholder')) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'logo-placeholder h-14 w-14 bg-[#28A745] rounded-lg flex items-center justify-center flex-shrink-0';
+                placeholder.textContent = 'S';
+                placeholder.style.color = 'white';
+                placeholder.style.fontSize = '28px';
+                placeholder.style.fontWeight = 'bold';
+                parent.insertBefore(placeholder, e.currentTarget);
+                e.currentTarget.style.display = 'none';
+              }
             }}
           />
-          <span className="text-xl font-semibold text-white">Shifterizator</span>
+          <span className="text-xl font-bold text-white whitespace-nowrap">Shifterizator</span>
         </div>
       </div>
 

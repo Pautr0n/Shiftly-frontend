@@ -7,7 +7,7 @@ export default function MainLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-screen bg-background overflow-hidden">
+    <div className="flex h-screen w-screen bg-[#F8F9FA] overflow-hidden">
       {/* Sidebar desktop */}
       <Sidebar variant="desktop" />
 

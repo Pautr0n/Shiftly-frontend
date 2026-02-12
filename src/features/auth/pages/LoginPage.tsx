@@ -53,7 +53,7 @@ export function LoginPage(): React.ReactElement {
   };
 
   return (
-    <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-background p-4">
+    <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-[#F8F9FA] p-4">
       {/* Login Card */}
       <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-8">
         {/* Logo and Title */}
@@ -61,9 +61,20 @@ export function LoginPage(): React.ReactElement {
           <img 
             src="/logo.png" 
             alt="Shifterizator Logo" 
-            className="h-12 w-12 object-contain"
+            className="h-16 w-16 object-contain flex-shrink-0"
             onError={(e) => {
-              e.currentTarget.style.display = 'none';
+              // Fallback if logo doesn't exist
+              const parent = e.currentTarget.parentElement;
+              if (parent && !parent.querySelector('.logo-placeholder')) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'logo-placeholder h-16 w-16 bg-accent rounded-lg flex items-center justify-center flex-shrink-0';
+                placeholder.textContent = 'S';
+                placeholder.style.color = 'white';
+                placeholder.style.fontSize = '32px';
+                placeholder.style.fontWeight = 'bold';
+                parent.insertBefore(placeholder, e.currentTarget);
+                e.currentTarget.style.display = 'none';
+              }
             }}
           />
           <h1 className="text-3xl font-bold text-gray-800">
@@ -136,7 +147,7 @@ export function LoginPage(): React.ReactElement {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-accent hover:bg-accent/90 text-white font-semibold py-3 rounded-full shadow-md hover:shadow-lg"
+            className="w-full bg-[#28A745] hover:bg-[#28A745]/90 text-white font-semibold py-3 rounded-full shadow-md hover:shadow-lg"
           >
             {isLoading ? 'Signing in...' : 'Login'}
           </Button>

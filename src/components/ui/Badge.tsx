@@ -14,7 +14,7 @@ export function Badge({
 }: BadgeProps) {
   const variants = {
     default: 'bg-gray-200 text-gray-700',
-    success: 'bg-accent text-white',
+    success: 'bg-[#28A745] text-white',
     warning: 'bg-yellow-100 text-yellow-800',
     danger: 'bg-red-100 text-red-800',
     info: 'bg-blue-100 text-blue-800',

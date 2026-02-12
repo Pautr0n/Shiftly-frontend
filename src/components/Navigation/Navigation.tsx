@@ -129,7 +129,7 @@ export default function Navigation() {
             className={({ isActive }) =>
               `flex items-center gap-3 px-4 py-3 rounded-lg mb-1 transition-all duration-200 ${
                 isActive
-                  ? 'bg-menu-active text-white shadow-md'
+                  ? 'bg-[#28A745] text-white shadow-md'
                   : 'text-white hover:bg-white/10 hover:text-white'
               }`
             }
