@@ -294,3 +294,25 @@ export interface LanguageRequestDto {
   code: string;
   name: string;
 }
+
+// Employee Preferences types
+export interface EmployeePreferencesResponseDto {
+  preferredDayOff?: string;
+  preferredShiftTemplateIds: number[];
+}
+
+export interface EmployeePreferencesRequestDto {
+  preferredDayOff?: string;
+  preferredShiftTemplateIds: number[];
+}
+
+// Change Password types
+export interface ChangePasswordRequestDto {
+  currentPassword: string;
+  newPassword: string;
+}
+
+// Reset Password types
+export interface ResetPasswordRequestDto {
+  newPassword: string;
+}

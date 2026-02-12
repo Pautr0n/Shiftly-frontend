@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { FiPlus, FiSearch, FiEdit, FiTrash2, FiCheckCircle, FiXCircle, FiKey } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
@@ -12,6 +15,23 @@ import { useSession } from '../../auth/hooks/useSession';
 import type { UserResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
 
+const resetPasswordSchema = z.object({
+  newPassword: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(20, 'Password must be at most 20 characters')
+    .regex(/[a-z]/, 'Password must contain a lowercase letter')
+    .regex(/[A-Z]/, 'Password must contain an uppercase letter')
+    .regex(/[0-9]/, 'Password must contain a number')
+    .regex(/[^a-zA-Z0-9]/, 'Password must contain a special character'),
+  confirmPassword: z.string().min(1, 'Please confirm your password'),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
+});
+
+type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+
 export function UserListPage() {
   const { session } = useSession();
   const companyId = session?.companyId;
@@ -20,7 +40,18 @@ export function UserListPage() {
   const [size] = useState(20);
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserResponseDto | null>(null);
+  const [resettingPasswordUser, setResettingPasswordUser] = useState<UserResponseDto | null>(null);
+
+  const {
+    register: registerPassword,
+    handleSubmit: handlePasswordSubmit,
+    formState: { errors: passwordErrors, isSubmitting: isPasswordSubmitting },
+    reset: resetPasswordForm,
+  } = useForm<ResetPasswordFormData>({
+    resolver: zodResolver(resetPasswordSchema),
+  });
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['users', page, size, search, companyId],
@@ -74,6 +105,29 @@ export function UserListPage() {
     setIsModalOpen(false);
     setEditingUser(null);
     refetch();
+  };
+
+  const handleResetPassword = (user: UserResponseDto) => {
+    setResettingPasswordUser(user);
+    setIsPasswordModalOpen(true);
+  };
+
+  const handlePasswordModalClose = () => {
+    setIsPasswordModalOpen(false);
+    setResettingPasswordUser(null);
+    resetPasswordForm();
+  };
+
+  const onPasswordResetSubmit = async (data: ResetPasswordFormData) => {
+    if (!resettingPasswordUser) return;
+
+    try {
+      await userService.resetPassword(resettingPasswordUser.id, data.newPassword);
+      toast.success('Password reset successfully');
+      handlePasswordModalClose();
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to reset password');
+    }
   };
 
   const getRoleBadgeVariant = (role: string) => {
@@ -148,6 +202,18 @@ export function UserListPage() {
               <FiCheckCircle className="h-4 w-4" />
             )}
           </button>
+          {(session?.role === 'SUPERADMIN' || session?.role === 'COMPANYADMIN') && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleResetPassword(user);
+              }}
+              className="text-purple-600 hover:text-purple-800"
+              title="Reset Password"
+            >
+              <FiKey className="h-4 w-4" />
+            </button>
+          )}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -247,6 +313,40 @@ export function UserListPage() {
           onSuccess={handleModalClose}
           onCancel={handleModalClose}
         />
+      </Modal>
+
+      {/* Reset Password Modal */}
+      <Modal
+        isOpen={isPasswordModalOpen}
+        onClose={handlePasswordModalClose}
+        title={`Reset Password for ${resettingPasswordUser?.username || ''}`}
+        size="md"
+      >
+        <form onSubmit={handlePasswordSubmit(onPasswordResetSubmit)} className="space-y-4">
+          <Input
+            label="New Password"
+            type="password"
+            {...registerPassword('newPassword')}
+            error={passwordErrors.newPassword?.message}
+            helperText="Must contain: lowercase, uppercase, number, and special character (8-20 characters)"
+          />
+
+          <Input
+            label="Confirm New Password"
+            type="password"
+            {...registerPassword('confirmPassword')}
+            error={passwordErrors.confirmPassword?.message}
+          />
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button type="button" variant="secondary" onClick={handlePasswordModalClose}>
+              Cancel
+            </Button>
+            <Button type="submit" isLoading={isPasswordSubmitting}>
+              Reset Password
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

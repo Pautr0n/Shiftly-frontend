@@ -13,6 +13,7 @@ import {
   FiGlobe,
   FiSettings,
   FiLayers,
+  FiCheckCircle,
 } from 'react-icons/fi';
 import type { Role } from '../../types/api.types';
 
@@ -65,6 +66,12 @@ const navItems: NavItem[] = [
     label: 'Shifts',
     icon: FiCalendar,
     roles: ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
+  },
+  {
+    to: '/availability',
+    label: 'Availability',
+    icon: FiCheckCircle,
+    roles: ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
   },
   {
     to: '/shift-templates',

@@ -1,20 +1,118 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { FiArrowLeft } from 'react-icons/fi';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { FiArrowLeft, FiEdit, FiSave, FiX } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
+import { Select } from '../../../components/ui/Select';
+import { Modal } from '../../../components/ui/Modal';
 import { employeeService } from '../../../services/employee.service';
+import { shiftTemplateService } from '../../../services/shiftTemplate.service';
+import { locationService } from '../../../services/location.service';
+import { useSession } from '../../auth/hooks/useSession';
+import toast from 'react-hot-toast';
+import type { EmployeePreferencesRequestDto } from '../../../types/api.types';
+
+const preferencesSchema = z.object({
+  preferredDayOff: z.string().optional(),
+  preferredShiftTemplateIds: z.array(z.number()).default([]),
+});
+
+type PreferencesFormData = z.infer<typeof preferencesSchema>;
 
 export function EmployeeDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { session } = useSession();
+  const queryClient = useQueryClient();
+  const [isEditingPreferences, setIsEditingPreferences] = useState(false);
+  const companyId = session?.companyId;
 
   const { data: employee, isLoading } = useQuery({
     queryKey: ['employee', id],
     queryFn: () => employeeService.getEmployeeById(Number(id!)),
     enabled: !!id,
   });
+
+  const { data: preferences } = useQuery({
+    queryKey: ['employee-preferences', id],
+    queryFn: () => employeeService.getPreferences(Number(id!)),
+    enabled: !!id,
+  });
+
+  // Fetch shift templates for preferences
+  const { data: shiftTemplatesData } = useQuery({
+    queryKey: ['shift-templates', companyId],
+    queryFn: () =>
+      shiftTemplateService.getShiftTemplates({
+        page: 0,
+        size: 1000,
+      }),
+    enabled: !!companyId && isEditingPreferences,
+  });
+
+  const {
+    register: registerPreferences,
+    handleSubmit: handlePreferencesSubmit,
+    formState: { errors: preferencesErrors, isSubmitting: isPreferencesSubmitting },
+    reset: resetPreferencesForm,
+    watch: watchPreferences,
+  } = useForm<PreferencesFormData>({
+    resolver: zodResolver(preferencesSchema),
+    defaultValues: {
+      preferredDayOff: preferences?.preferredDayOff || '',
+      preferredShiftTemplateIds: preferences?.preferredShiftTemplateIds || [],
+    },
+  });
+
+  const updatePreferencesMutation = useMutation({
+    mutationFn: (data: EmployeePreferencesRequestDto) =>
+      employeeService.updatePreferences(Number(id!), data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['employee-preferences', id] });
+      queryClient.invalidateQueries({ queryKey: ['employee', id] });
+      toast.success('Preferences updated successfully');
+      setIsEditingPreferences(false);
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || 'Failed to update preferences');
+    },
+  });
+
+  const onPreferencesSubmit = (data: PreferencesFormData) => {
+    updatePreferencesMutation.mutate({
+      preferredDayOff: data.preferredDayOff || undefined,
+      preferredShiftTemplateIds: data.preferredShiftTemplateIds,
+    });
+  };
+
+  const handleStartEditPreferences = () => {
+    resetPreferencesForm({
+      preferredDayOff: preferences?.preferredDayOff || '',
+      preferredShiftTemplateIds: preferences?.preferredShiftTemplateIds || [],
+    });
+    setIsEditingPreferences(true);
+  };
+
+  const handleCancelEditPreferences = () => {
+    setIsEditingPreferences(false);
+    resetPreferencesForm();
+  };
+
+  const dayOptions = [
+    { value: '', label: 'None' },
+    { value: 'MONDAY', label: 'Monday' },
+    { value: 'TUESDAY', label: 'Tuesday' },
+    { value: 'WEDNESDAY', label: 'Wednesday' },
+    { value: 'THURSDAY', label: 'Thursday' },
+    { value: 'FRIDAY', label: 'Friday' },
+    { value: 'SATURDAY', label: 'Saturday' },
+    { value: 'SUNDAY', label: 'Sunday' },
+  ];
 
   if (isLoading) {
     return (
@@ -70,6 +168,108 @@ export function EmployeeDetailsPage() {
                 </label>
                 <p className="text-gray-900">{employee.preferredDayOff}</p>
               </div>
+            )}
+          </div>
+        </Card>
+
+        <Card title="Preferences">
+          <div className="space-y-4">
+            {!isEditingPreferences ? (
+              <>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-medium text-gray-500">Scheduling Preferences</h3>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleStartEditPreferences}
+                  >
+                    <FiEdit className="mr-2 h-4 w-4" />
+                    Edit
+                  </Button>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">
+                    Preferred Day Off
+                  </label>
+                  <p className="text-gray-900">
+                    {preferences?.preferredDayOff || 'Not set'}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">
+                    Preferred Shift Templates
+                  </label>
+                  <div className="mt-2">
+                    {preferences?.preferredShiftTemplateIds &&
+                    preferences.preferredShiftTemplateIds.length > 0 ? (
+                      <div className="text-sm text-gray-600">
+                        {preferences.preferredShiftTemplateIds.length} template(s) selected
+                      </div>
+                    ) : (
+                      <span className="text-gray-400">None selected</span>
+                    )}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={handlePreferencesSubmit(onPreferencesSubmit)} className="space-y-4">
+                <Select
+                  label="Preferred Day Off"
+                  options={dayOptions}
+                  {...registerPreferences('preferredDayOff')}
+                  error={preferencesErrors.preferredDayOff?.message}
+                />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Preferred Shift Templates
+                  </label>
+                  <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-300 rounded-md p-3">
+                    {shiftTemplatesData?.content.map((template) => {
+                      const currentIds = watchPreferences('preferredShiftTemplateIds');
+                      const isChecked = currentIds.includes(template.id);
+                      return (
+                        <label
+                          key={template.id}
+                          className="flex items-center space-x-2 cursor-pointer hover:bg-gray-50 p-2 rounded"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              const newIds = e.target.checked
+                                ? [...currentIds, template.id]
+                                : currentIds.filter((id) => id !== template.id);
+                              registerPreferences('preferredShiftTemplateIds').onChange({
+                                target: { value: newIds },
+                              });
+                            }}
+                            className="w-4 h-4 text-accent border-gray-300 rounded focus:ring-accent"
+                          />
+                          <span className="text-sm text-gray-700">
+                            {template.locationName} - {template.startTime} to {template.endTime}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={handleCancelEditPreferences}
+                  >
+                    <FiX className="mr-2 h-4 w-4" />
+                    Cancel
+                  </Button>
+                  <Button type="submit" isLoading={isPreferencesSubmitting}>
+                    <FiSave className="mr-2 h-4 w-4" />
+                    Save
+                  </Button>
+                </div>
+              </form>
             )}
           </div>
         </Card>

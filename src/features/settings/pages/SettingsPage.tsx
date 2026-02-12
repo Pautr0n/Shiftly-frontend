@@ -6,6 +6,8 @@ import { useSession } from '../../auth/hooks/useSession';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Badge } from '../../../components/ui/Badge';
+import { Modal } from '../../../components/ui/Modal';
+import { authService } from '../../../services/auth.service';
 import toast from 'react-hot-toast';
 
 const profileSchema = z.object({
@@ -16,9 +18,28 @@ const profileSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Current password is required'),
+  newPassword: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(20, 'Password must be at most 20 characters')
+    .regex(/[a-z]/, 'Password must contain a lowercase letter')
+    .regex(/[A-Z]/, 'Password must contain an uppercase letter')
+    .regex(/[0-9]/, 'Password must contain a number')
+    .regex(/[^a-zA-Z0-9]/, 'Password must contain a special character'),
+  confirmPassword: z.string().min(1, 'Please confirm your password'),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
+});
+
+type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
+
 export function SettingsPage() {
   const { session } = useSession();
   const [isLoading, setIsLoading] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   const {
     register,
@@ -46,8 +67,35 @@ export function SettingsPage() {
     }
   };
 
+  const {
+    register: registerPassword,
+    handleSubmit: handlePasswordSubmit,
+    formState: { errors: passwordErrors, isSubmitting: isPasswordSubmitting },
+    reset: resetPasswordForm,
+  } = useForm<ChangePasswordFormData>({
+    resolver: zodResolver(changePasswordSchema),
+  });
+
   const handleChangePassword = () => {
-    toast('Password change feature coming soon', { icon: 'ℹ️' });
+    setIsPasswordModalOpen(true);
+  };
+
+  const handlePasswordModalClose = () => {
+    setIsPasswordModalOpen(false);
+    resetPasswordForm();
+  };
+
+  const onPasswordSubmit = async (data: ChangePasswordFormData) => {
+    try {
+      await authService.changePassword({
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+      });
+      toast.success('Password changed successfully');
+      handlePasswordModalClose();
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to change password');
+    }
   };
 
   return (
@@ -163,6 +211,47 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
+
+      {/* Change Password Modal */}
+      <Modal
+        isOpen={isPasswordModalOpen}
+        onClose={handlePasswordModalClose}
+        title="Change Password"
+        size="md"
+      >
+        <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className="space-y-4">
+          <Input
+            label="Current Password"
+            type="password"
+            {...registerPassword('currentPassword')}
+            error={passwordErrors.currentPassword?.message}
+          />
+
+          <Input
+            label="New Password"
+            type="password"
+            {...registerPassword('newPassword')}
+            error={passwordErrors.newPassword?.message}
+            helperText="Must contain: lowercase, uppercase, number, and special character (8-20 characters)"
+          />
+
+          <Input
+            label="Confirm New Password"
+            type="password"
+            {...registerPassword('confirmPassword')}
+            error={passwordErrors.confirmPassword?.message}
+          />
+
+          <div className="flex justify-end gap-2 pt-4">
+            <Button type="button" variant="secondary" onClick={handlePasswordModalClose}>
+              Cancel
+            </Button>
+            <Button type="submit" isLoading={isPasswordSubmitting}>
+              Change Password
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

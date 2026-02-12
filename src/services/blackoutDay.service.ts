@@ -53,4 +53,26 @@ export const blackoutDayService = {
   deleteBlackoutDay: async (id: number): Promise<void> => {
     await api.delete(`/blackout-days/${id}`);
   },
+
+  // Get blackout days by location
+  getBlackoutDaysByLocation: async (
+    locationId: number
+  ): Promise<BlackoutDayResponseDto[]> => {
+    const response = await api.get<BlackoutDayResponseDto[]>(
+      `/blackout-days/by-location/${locationId}`
+    );
+    return response.data;
+  },
+
+  // Get blackout days by location and month
+  getBlackoutDaysByLocationAndMonth: async (
+    locationId: number,
+    month: string // Format: yyyy-MM
+  ): Promise<BlackoutDayResponseDto[]> => {
+    const response = await api.get<BlackoutDayResponseDto[]>(
+      `/blackout-days/month`,
+      { params: { locationId, month } }
+    );
+    return response.data;
+  },
 };

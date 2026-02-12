@@ -70,4 +70,16 @@ export const companyService = {
   deleteCompany: async (id: number): Promise<void> => {
     await api.delete(`/companies/${id}`);
   },
+
+  // Get company employees
+  getCompanyEmployees: async (id: number): Promise<any[]> => {
+    const response = await api.get<any[]>(`/companies/${id}/employees`);
+    return response.data;
+  },
+
+  // Get company locations
+  getCompanyLocations: async (id: number): Promise<any[]> => {
+    const response = await api.get<any[]>(`/companies/${id}/locations`);
+    return response.data;
+  },
 };

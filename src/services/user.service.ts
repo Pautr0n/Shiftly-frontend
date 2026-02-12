@@ -61,4 +61,9 @@ export const userService = {
   deleteUser: async (id: number): Promise<void> => {
     await api.delete(`/users/${id}`);
   },
+
+  // Reset user password (admin function)
+  resetPassword: async (id: number, newPassword: string): Promise<void> => {
+    await api.patch(`/users/${id}/reset-password`, { newPassword });
+  },
 };

@@ -17,7 +17,7 @@ export const specialOpeningHoursService = {
     sort?: string;
   }): Promise<PaginatedResponse<SpecialOpeningHoursResponseDto>> => {
     const response = await api.get<PaginatedResponse<SpecialOpeningHoursResponseDto>>(
-      '/special-opening-hours',
+      '/opening-hours',
       { params }
     );
     return response.data;
@@ -28,7 +28,7 @@ export const specialOpeningHoursService = {
     id: number
   ): Promise<SpecialOpeningHoursResponseDto> => {
     const response = await api.get<SpecialOpeningHoursResponseDto>(
-      `/special-opening-hours/${id}`
+      `/opening-hours/${id}`
     );
     return response.data;
   },
@@ -38,7 +38,7 @@ export const specialOpeningHoursService = {
     data: SpecialOpeningHoursRequestDto
   ): Promise<SpecialOpeningHoursResponseDto> => {
     const response = await api.post<SpecialOpeningHoursResponseDto>(
-      '/special-opening-hours',
+      '/opening-hours',
       data
     );
     return response.data;
@@ -50,7 +50,7 @@ export const specialOpeningHoursService = {
     data: Partial<SpecialOpeningHoursRequestDto>
   ): Promise<SpecialOpeningHoursResponseDto> => {
     const response = await api.put<SpecialOpeningHoursResponseDto>(
-      `/special-opening-hours/${id}`,
+      `/opening-hours/${id}`,
       data
     );
     return response.data;
@@ -58,6 +58,28 @@ export const specialOpeningHoursService = {
 
   // Delete special opening hours
   deleteSpecialOpeningHours: async (id: number): Promise<void> => {
-    await api.delete(`/special-opening-hours/${id}`);
+    await api.delete(`/opening-hours/${id}`);
+  },
+
+  // Get special opening hours by location
+  getSpecialOpeningHoursByLocation: async (
+    locationId: number
+  ): Promise<SpecialOpeningHoursResponseDto[]> => {
+    const response = await api.get<SpecialOpeningHoursResponseDto[]>(
+      `/opening-hours/by-location/${locationId}`
+    );
+    return response.data;
+  },
+
+  // Get special opening hours by location and month
+  getSpecialOpeningHoursByLocationAndMonth: async (
+    locationId: number,
+    month: string // Format: yyyy-MM
+  ): Promise<SpecialOpeningHoursResponseDto[]> => {
+    const response = await api.get<SpecialOpeningHoursResponseDto[]>(
+      `/opening-hours/month`,
+      { params: { locationId, month } }
+    );
+    return response.data;
   },
 };

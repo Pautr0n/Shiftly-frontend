@@ -22,7 +22,7 @@ export const shiftService = {
     sort?: string;
   }): Promise<PaginatedResponse<ShiftInstanceResponseDto>> => {
     const response = await api.get<PaginatedResponse<ShiftInstanceResponseDto>>(
-      '/shifts',
+      '/shift-instances',
       { params }
     );
     return response.data;
@@ -30,7 +30,7 @@ export const shiftService = {
 
   // Get shift instance by ID
   getShiftInstanceById: async (id: number): Promise<ShiftInstanceResponseDto> => {
-    const response = await api.get<ShiftInstanceResponseDto>(`/shifts/${id}`);
+    const response = await api.get<ShiftInstanceResponseDto>(`/shift-instances/${id}`);
     return response.data;
   },
 
@@ -38,7 +38,7 @@ export const shiftService = {
   createShiftInstance: async (
     data: ShiftInstanceRequestDto
   ): Promise<ShiftInstanceResponseDto> => {
-    const response = await api.post<ShiftInstanceResponseDto>('/shifts', data);
+    const response = await api.post<ShiftInstanceResponseDto>('/shift-instances', data);
     return response.data;
   },
 
@@ -47,13 +47,13 @@ export const shiftService = {
     id: number,
     data: Partial<ShiftInstanceRequestDto>
   ): Promise<ShiftInstanceResponseDto> => {
-    const response = await api.put<ShiftInstanceResponseDto>(`/shifts/${id}`, data);
+    const response = await api.put<ShiftInstanceResponseDto>(`/shift-instances/${id}`, data);
     return response.data;
   },
 
   // Delete shift instance
   deleteShiftInstance: async (id: number): Promise<void> => {
-    await api.delete(`/shifts/${id}`);
+    await api.delete(`/shift-instances/${id}`);
   },
 
   // Generate shifts for a month
@@ -61,7 +61,7 @@ export const shiftService = {
     data: GenerateMonthRequestDto
   ): Promise<ShiftInstanceResponseDto[]> => {
     const response = await api.post<ShiftInstanceResponseDto[]>(
-      '/shifts/generate-month',
+      '/shift-instances/generate-month',
       data
     );
     return response.data;
@@ -70,8 +70,37 @@ export const shiftService = {
   // Schedule a day
   scheduleDay: async (data: ScheduleDayRequestDto): Promise<ShiftInstanceResponseDto[]> => {
     const response = await api.post<ShiftInstanceResponseDto[]>(
-      '/shifts/schedule-day',
+      '/shift-instances/schedule-day',
       data
+    );
+    return response.data;
+  },
+
+  // Schedule a month
+  scheduleMonth: async (data: GenerateMonthRequestDto): Promise<void> => {
+    await api.post('/shift-instances/schedule-month', data);
+  },
+
+  // Get shift instances by location and date
+  getShiftInstancesByLocationAndDate: async (
+    locationId: number,
+    date: string
+  ): Promise<ShiftInstanceResponseDto[]> => {
+    const response = await api.get<ShiftInstanceResponseDto[]>(
+      `/shift-instances/by-location/${locationId}/date/${date}`
+    );
+    return response.data;
+  },
+
+  // Get shift instances by location and date range
+  getShiftInstancesByLocationAndRange: async (
+    locationId: number,
+    startDate: string,
+    endDate: string
+  ): Promise<ShiftInstanceResponseDto[]> => {
+    const response = await api.get<ShiftInstanceResponseDto[]>(
+      `/shift-instances/by-location/${locationId}/range`,
+      { params: { startDate, endDate } }
     );
     return response.data;
   },
@@ -81,7 +110,17 @@ export const shiftService = {
     shiftInstanceId: number
   ): Promise<ShiftAssignmentResponseDto[]> => {
     const response = await api.get<ShiftAssignmentResponseDto[]>(
-      `/shifts/${shiftInstanceId}/assignments`
+      `/shift-assignments/shift-instance/${shiftInstanceId}`
+    );
+    return response.data;
+  },
+
+  // Get shift assignments by employee
+  getShiftAssignmentsByEmployee: async (
+    employeeId: number
+  ): Promise<ShiftAssignmentResponseDto[]> => {
+    const response = await api.get<ShiftAssignmentResponseDto[]>(
+      `/shift-assignments/employee/${employeeId}`
     );
     return response.data;
   },
