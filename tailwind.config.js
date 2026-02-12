@@ -14,6 +14,5 @@ export default {
         accent: "#10b981"
       }
     }
-  },
-  plugins: []
-}
+  }
+};

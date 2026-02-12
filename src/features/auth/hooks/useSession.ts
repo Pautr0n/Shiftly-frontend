@@ -1,19 +1,20 @@
 import { useMemo } from 'react';
 import { useSessionStore } from '../store/session.store';
+import type { UserSession } from '../../../services/api';
 
 // ============================================================================
 // TYPE DEFINITIONS
 // ============================================================================
 
 export interface UseSessionReturn {
-  session: ReturnType<typeof useSessionStore>['session'];
-  isAuthenticated: ReturnType<typeof useSessionStore>['isAuthenticated'];
-  isLoading: ReturnType<typeof useSessionStore>['isLoading'];
-  error: ReturnType<typeof useSessionStore>['error'];
-  login: ReturnType<typeof useSessionStore>['login'];
-  logout: ReturnType<typeof useSessionStore>['logout'];
-  restoreSession: ReturnType<typeof useSessionStore>['restoreSession'];
-  clearError: ReturnType<typeof useSessionStore>['clearError'];
+  session: UserSession | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+  login: (username: string, password: string) => Promise<void>;
+  logout: () => void;
+  restoreSession: () => void;
+  clearError: () => void;
 }
 
 // ============================================================================

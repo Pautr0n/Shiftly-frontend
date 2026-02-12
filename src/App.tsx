@@ -3,6 +3,10 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useSession } from './features/auth/hooks/useSession';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { ProtectedRoute } from './features/auth/components/ProtectedRoute';
+import MainLayout from './layouts/MainLayout';
+import { EmployeeListPage } from './features/employees/pages/EmployeeListPage';
+import { EmployeeDetailsPage } from './features/employees/pages/EmployeeDetailsPage';
+import { PositionListPage } from './features/positions/pages/PositionListPage';
 
 function HomePage(): React.ReactElement {
   return (
@@ -32,16 +36,24 @@ function App(): React.ReactElement {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path='/auth/login' element={<LoginPage />} />
+        {/* Login sin layout */}
+        <Route path="/auth/login" element={<LoginPage />} />
+
+        {/* Rutas protegidas con layout */}
         <Route
-          path='/'
           element={
             <ProtectedRoute>
-              <HomePage />
+              <MainLayout />
             </ProtectedRoute>
           }
-        />
-        <Route path='/forbidden' element={<ForbiddenPage />} />
+        >
+          <Route path="/" element={<HomePage />} />
+          <Route path="/employees" element={<EmployeeListPage />} />
+          <Route path="/employees/:id" element={<EmployeeDetailsPage />} />
+          <Route path="/positions" element={<PositionListPage />} />
+        </Route>
+
+        <Route path="/forbidden" element={<ForbiddenPage />} />
       </Routes>
     </BrowserRouter>
   );

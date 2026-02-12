@@ -1,0 +1,310 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Button } from '../../../components/ui/Button';
+import { Input } from '../../../components/ui/Input';
+import { Select } from '../../../components/ui/Select';
+import { employeeService } from '../../../services/employee.service';
+import { positionService } from '../../../services/position.service';
+import { companyService } from '../../../services/company.service';
+import { locationService } from '../../../services/location.service';
+import { languageService } from '../../../services/language.service';
+import { useSession } from '../../auth/hooks/useSession';
+import toast from 'react-hot-toast';
+import type { EmployeeResponseDto, EmployeeRequestDto } from '../../../types/api.types';
+
+const employeeSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  surname: z.string().min(1, 'Surname is required'),
+  email: z.string().email('Invalid email').optional().or(z.literal('')),
+  phone: z.string().optional(),
+  positionId: z.number().min(1, 'Position is required'),
+  companyIds: z.array(z.number()).min(1, 'At least one company is required'),
+  locationIds: z.array(z.number()).optional(),
+  languageIds: z.array(z.number()).optional(),
+  preferredDayOff: z.string().optional(),
+});
+
+type EmployeeFormData = z.infer<typeof employeeSchema>;
+
+interface EmployeeFormProps {
+  employee?: EmployeeResponseDto;
+  onSuccess: () => void;
+  onCancel: () => void;
+}
+
+export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProps) {
+  const { session } = useSession();
+  const queryClient = useQueryClient();
+  const companyId = session?.companyId;
+
+  const { data: positions } = useQuery({
+    queryKey: ['positions', companyId],
+    queryFn: () => positionService.getPositionsByCompany(companyId!),
+    enabled: !!companyId,
+  });
+
+  const { data: companies } = useQuery({
+    queryKey: ['companies'],
+    queryFn: () => companyService.getCompanies({ isActive: true, size: 1000 }),
+    enabled: session?.role === 'SUPERADMIN',
+  });
+
+  const { data: locations } = useQuery({
+    queryKey: ['locations', companyId],
+    queryFn: () => locationService.getLocationsByCompany(companyId!),
+    enabled: !!companyId,
+  });
+
+  const { data: languages } = useQuery({
+    queryKey: ['languages'],
+    queryFn: () => languageService.getAllLanguages(),
+  });
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    setValue,
+    watch,
+  } = useForm<EmployeeFormData>({
+    resolver: zodResolver(employeeSchema),
+    defaultValues: employee
+      ? {
+          name: employee.name,
+          surname: employee.surname,
+          email: employee.email || '',
+          phone: employee.phone || '',
+          positionId: 0, // Will need to map position name to ID - user must re-select
+          companyIds: [],
+          locationIds: [],
+          languageIds: [],
+          preferredDayOff: employee.preferredDayOff || '',
+        }
+      : {
+          name: '',
+          surname: '',
+          email: '',
+          phone: '',
+          positionId: 0,
+          companyIds: companyId ? [companyId] : [],
+          locationIds: [],
+          languageIds: [],
+          preferredDayOff: '',
+        },
+  });
+
+  const selectedCompanyIds = watch('companyIds');
+  const selectedLocationIds = watch('locationIds') || [];
+  const selectedLanguageIds = watch('languageIds') || [];
+
+  const createMutation = useMutation({
+    mutationFn: (data: EmployeeRequestDto) => employeeService.createEmployee(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      toast.success('Employee created successfully');
+      onSuccess();
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to create employee');
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<EmployeeRequestDto> }) =>
+      employeeService.updateEmployee(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      toast.success('Employee updated successfully');
+      onSuccess();
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to update employee');
+    },
+  });
+
+  const onSubmit = (data: EmployeeFormData) => {
+    const payload: EmployeeRequestDto = {
+      name: data.name,
+      surname: data.surname,
+      email: data.email || undefined,
+      phone: data.phone || undefined,
+      positionId: data.positionId,
+      companyIds: data.companyIds,
+      locationIds: data.locationIds || [],
+      languageIds: data.languageIds || [],
+      preferredDayOff: data.preferredDayOff || undefined,
+    };
+
+    if (employee?.id) {
+      updateMutation.mutate({ id: employee.id, data: payload });
+    } else {
+      createMutation.mutate(payload);
+    }
+  };
+
+  const dayOptions = [
+    { value: '', label: 'None' },
+    { value: 'MONDAY', label: 'Monday' },
+    { value: 'TUESDAY', label: 'Tuesday' },
+    { value: 'WEDNESDAY', label: 'Wednesday' },
+    { value: 'THURSDAY', label: 'Thursday' },
+    { value: 'FRIDAY', label: 'Friday' },
+    { value: 'SATURDAY', label: 'Saturday' },
+    { value: 'SUNDAY', label: 'Sunday' },
+  ];
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          label="Name"
+          {...register('name')}
+          error={errors.name?.message}
+        />
+        <Input
+          label="Surname"
+          {...register('surname')}
+          error={errors.surname?.message}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <Input
+          label="Email"
+          type="email"
+          {...register('email')}
+          error={errors.email?.message}
+        />
+        <Input
+          label="Phone"
+          {...register('phone')}
+          error={errors.phone?.message}
+        />
+      </div>
+
+      <Select
+        label="Position"
+        options={
+          positions?.map((p) => ({ value: p.id, label: p.name })) || []
+        }
+        {...register('positionId', { valueAsNumber: true })}
+        error={errors.positionId?.message}
+      />
+
+      {session?.role === 'SUPERADMIN' && companies && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Companies *
+          </label>
+          <div className="space-y-2 max-h-32 overflow-y-auto border border-gray-300 rounded-md p-2">
+            {companies.content.map((company) => (
+              <label key={company.id} className="flex items-center">
+                <input
+                  type="checkbox"
+                  value={company.id}
+                  checked={selectedCompanyIds?.includes(company.id)}
+                  onChange={(e) => {
+                    const value = Number(e.target.value);
+                    const current = selectedCompanyIds || [];
+                    if (e.target.checked) {
+                      setValue('companyIds', [...current, value]);
+                    } else {
+                      setValue(
+                        'companyIds',
+                        current.filter((id) => id !== value)
+                      );
+                    }
+                  }}
+                  className="mr-2"
+                />
+                <span>{company.name}</span>
+              </label>
+            ))}
+          </div>
+          {errors.companyIds && (
+            <p className="mt-1 text-sm text-red-600">{errors.companyIds.message}</p>
+          )}
+        </div>
+      )}
+
+      {locations && locations.length > 0 && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Locations
+          </label>
+          <div className="space-y-2 max-h-32 overflow-y-auto border border-gray-300 rounded-md p-2">
+            {locations.map((location) => (
+              <label key={location.id} className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={selectedLocationIds.includes(location.id)}
+                  onChange={(e) => {
+                    const current = selectedLocationIds;
+                    if (e.target.checked) {
+                      setValue('locationIds', [...current, location.id]);
+                    } else {
+                      setValue(
+                        'locationIds',
+                        current.filter((id) => id !== location.id)
+                      );
+                    }
+                  }}
+                  className="mr-2"
+                />
+                <span>{location.name}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {languages && languages.length > 0 && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Languages
+          </label>
+          <div className="space-y-2 max-h-32 overflow-y-auto border border-gray-300 rounded-md p-2">
+            {languages.map((language) => (
+              <label key={language.id} className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={selectedLanguageIds.includes(language.id)}
+                  onChange={(e) => {
+                    const current = selectedLanguageIds;
+                    if (e.target.checked) {
+                      setValue('languageIds', [...current, language.id]);
+                    } else {
+                      setValue(
+                        'languageIds',
+                        current.filter((id) => id !== language.id)
+                      );
+                    }
+                  }}
+                  className="mr-2"
+                />
+                <span>{language.name}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <Select
+        label="Preferred Day Off"
+        options={dayOptions}
+        {...register('preferredDayOff')}
+      />
+
+      <div className="flex justify-end gap-2 pt-4">
+        <Button type="button" variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button type="submit" isLoading={isSubmitting}>
+          {employee ? 'Update' : 'Create'}
+        </Button>
+      </div>
+    </form>
+  );
+}

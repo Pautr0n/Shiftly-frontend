@@ -42,7 +42,7 @@ export interface ApiError {
 // ============================================================================
 
 export const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api',
   headers: {
     'Content-Type': 'application/json',
   },
@@ -146,8 +146,9 @@ api.interceptors.response.use(
           return Promise.reject(createApiError(error));
         }
 
+        const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
         const response = await axios.post<TokenResponse>(
-          'http://localhost:8080/api/auth/refresh',
+          `${apiBaseUrl}/auth/refresh`,
           { refreshToken },
           { headers: { 'Content-Type': 'application/json' } }
         );

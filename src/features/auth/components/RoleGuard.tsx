@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { Role } from '../../../services/api';
+import type { Role } from '../../../types/api.types';
 import { useSession } from '../hooks/useSession';
 
 interface RoleGuardProps {

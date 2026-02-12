@@ -1,0 +1,296 @@
+// Common types
+export type Role =
+  | 'SUPERADMIN'
+  | 'COMPANYADMIN'
+  | 'SHIFTMANAGER'
+  | 'READONLYMANAGER'
+  | 'EMPLOYEE';
+
+export interface PaginatedResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
+// Company types
+export interface CompanyResponseDto {
+  id: number;
+  name: string;
+  legalName?: string;
+  taxId: string;
+  email: string;
+  phone?: string;
+  country?: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CompanyRequestDto {
+  name: string;
+  legalName?: string;
+  taxId: string;
+  email: string;
+  phone?: string;
+  country?: string;
+}
+
+// Location types
+export interface LocationResponseDto {
+  id: number;
+  name: string;
+  address: string;
+  companyId: number;
+}
+
+export interface LocationRequestDto {
+  name: string;
+  address: string;
+  companyId: number;
+}
+
+// Position types
+export interface PositionDto {
+  id: number;
+  name: string;
+  companyId: number;
+}
+
+// Employee types
+export interface EmployeeResponseDto {
+  id: number;
+  name: string;
+  surname: string;
+  email?: string;
+  phone?: string;
+  position: string;
+  companies: string[];
+  locations: string[];
+  languages: string[];
+  preferredDayOff?: string;
+  preferredShiftTemplateIds: number[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EmployeeRequestDto {
+  name: string;
+  surname: string;
+  email?: string;
+  phone?: string;
+  positionId: number;
+  companyIds: number[];
+  locationIds: number[];
+  languageIds: number[];
+  preferredDayOff?: string;
+}
+
+// User types
+export interface UserResponseDto {
+  id: number;
+  username: string;
+  email: string;
+  phone?: string;
+  role: Role;
+  companyId?: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserRequestDto {
+  username: string;
+  email: string;
+  password: string;
+  phone?: string;
+  role: Role;
+  companyId?: number;
+}
+
+// Availability types
+export type AvailabilityType =
+  | 'AVAILABLE'
+  | 'VACATION'
+  | 'SICK_LEAVE'
+  | 'PERSONAL_LEAVE'
+  | 'UNJUSTIFIED_ABSENCE'
+  | 'UNAVAILABLE';
+
+export interface AvailabilityResponseDto {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  startDate: string;
+  endDate: string;
+  type: AvailabilityType;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AvailabilityRequestDto {
+  employeeId: number;
+  startDate: string;
+  endDate: string;
+  type: AvailabilityType;
+}
+
+// Shift Template types
+export interface ShiftTemplateResponseDto {
+  id: number;
+  locationId: number;
+  locationName: string;
+  startTime: string;
+  endTime: string;
+  requiredEmployees: number;
+  idealEmployees?: number;
+  description?: string;
+  requiredPositions: Array<{
+    positionId: number;
+    positionName: string;
+    requiredCount: number;
+    idealCount?: number;
+  }>;
+  requiredLanguages: Array<{
+    id: number;
+    name: string;
+    code: string;
+  }>;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShiftTemplateRequestDto {
+  locationId: number;
+  startTime: string;
+  endTime: string;
+  requiredEmployees: number;
+  idealEmployees?: number;
+  description?: string;
+  requiredPositions: Array<{
+    positionId: number;
+    requiredCount: number;
+    idealCount?: number;
+  }>;
+  requiredLanguageIds: number[];
+}
+
+// Shift Instance types
+export interface ShiftInstanceResponseDto {
+  id: number;
+  shiftTemplateId: number;
+  locationId: number;
+  locationName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  requiredEmployees: number;
+  idealEmployees?: number;
+  isComplete: boolean;
+  notes?: string;
+  assignedEmployeesCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShiftInstanceRequestDto {
+  shiftTemplateId?: number;
+  locationId: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  requiredEmployees: number;
+  idealEmployees?: number;
+  notes?: string;
+}
+
+export interface GenerateMonthRequestDto {
+  locationId: number;
+  year: number;
+  month: number;
+}
+
+export interface ScheduleDayRequestDto {
+  locationId: number;
+  date: string;
+}
+
+// Shift Assignment types
+export interface ShiftAssignmentResponseDto {
+  id: number;
+  shiftInstanceId: number;
+  employeeId: number;
+  employeeName: string;
+  isConfirmed: boolean;
+  assignedAt: string;
+  assignedBy?: string;
+  confirmedAt?: string;
+  warnings: string[];
+}
+
+export interface ShiftAssignmentRequestDto {
+  shiftInstanceId: number;
+  employeeId: number;
+}
+
+// Blackout Day types
+export interface BlackoutDayResponseDto {
+  id: number;
+  locationId: number;
+  locationName: string;
+  date: string;
+  reason: string;
+  appliesToCompany: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BlackoutDayRequestDto {
+  locationId: number;
+  date: string;
+  reason: string;
+  appliesToCompany?: boolean;
+}
+
+// Special Opening Hours types
+export interface SpecialOpeningHoursResponseDto {
+  id: number;
+  locationId: number;
+  locationName: string;
+  date: string;
+  openingTime: string;
+  closingTime: string;
+  reason: string;
+  colorCode?: string;
+  appliesToCompany: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SpecialOpeningHoursRequestDto {
+  locationId: number;
+  date: string;
+  openingTime: string;
+  closingTime: string;
+  reason: string;
+  colorCode?: string;
+  appliesToCompany?: boolean;
+}
+
+// Language types
+export interface LanguageResponseDto {
+  id: number;
+  code: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LanguageRequestDto {
+  code: string;
+  name: string;
+}
