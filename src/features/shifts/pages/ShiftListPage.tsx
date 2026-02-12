@@ -6,6 +6,7 @@ import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
+import { Pagination } from '../../../components/ui/Pagination';
 import { shiftService } from '../../../services/shift.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -277,31 +278,7 @@ export function ShiftListPage() {
           />
 
           {data && data.totalPages > 1 && (
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-gray-500">
-                Showing {data.number * data.size + 1} to{' '}
-                {Math.min((data.number + 1) * data.size, data.totalElements)} of{' '}
-                {data.totalElements} shifts
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  disabled={data.first}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setPage((p) => p + 1)}
-                  disabled={data.last}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
+            <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
         </>
       )}
