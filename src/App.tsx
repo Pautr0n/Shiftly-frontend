@@ -15,15 +15,8 @@ import { ShiftTemplateListPage } from './features/shift-templates/pages/ShiftTem
 import { BlackoutDayListPage } from './features/blackout-days/pages/BlackoutDayListPage';
 import { SpecialOpeningHoursListPage } from './features/special-opening-hours/pages/SpecialOpeningHoursListPage';
 import { ShiftListPage } from './features/shifts/pages/ShiftListPage';
-
-function HomePage(): React.ReactElement {
-  return (
-    <div>
-      <h1>Home</h1>
-      <p>Welcome to Shifterizator</p>
-    </div>
-  );
-}
+import { DashboardPage } from './features/dashboard/pages/DashboardPage';
+import { SettingsPage } from './features/settings/pages/SettingsPage';
 
 function ForbiddenPage(): React.ReactElement {
   return (
@@ -55,7 +48,7 @@ function App(): React.ReactElement {
             </ProtectedRoute>
           }
         >
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<DashboardPage />} />
           <Route path="/companies" element={<CompanyListPage />} />
           <Route path="/locations" element={<LocationListPage />} />
           <Route path="/employees" element={<EmployeeListPage />} />
@@ -67,6 +60,7 @@ function App(): React.ReactElement {
           <Route path="/blackout-days" element={<BlackoutDayListPage />} />
           <Route path="/special-opening-hours" element={<SpecialOpeningHoursListPage />} />
           <Route path="/shifts" element={<ShiftListPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
         </Route>
 
         <Route path="/forbidden" element={<ForbiddenPage />} />
