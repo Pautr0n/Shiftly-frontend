@@ -1,0 +1,153 @@
+import { create } from 'zustand';
+import { api, saveTokens, getSession, clearTokens } from '../../../services/api';
+import type { TokenResponse, UserSession } from '../../../services/api';
+// ============================================================================
+// STORE STATE & ACTIONS
+// ============================================================================
+
+interface SessionStore {
+  // State
+  session: UserSession | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  error: string | null;
+
+  // Actions
+  login(username: string, password: string): Promise<void>;
+  logout(): void;
+  restoreSession(): void;
+  setSession(session: UserSession): void;
+  clearError(): void;
+}
+
+// ============================================================================
+// ZUSTAND STORE
+// ============================================================================
+
+export const useSessionStore = create<SessionStore>((set) => ({
+  // Initial state
+  session: null,
+  isAuthenticated: false,
+  isLoading: false,
+  error: null,
+
+  // ========================================================================
+  // login()
+  // ========================================================================
+  login: async (username: string, password: string): Promise<void> => {
+    set({ isLoading: true, error: null });
+
+    try {
+      const response = await api.post<TokenResponse>('/auth/login', {
+        username,
+        password,
+      });
+
+      const tokenResponse = response.data;
+
+      // Save tokens to localStorage
+      saveTokens(tokenResponse);
+
+      // Update store
+      const session: UserSession = {
+        userId: tokenResponse.userId,
+        username: tokenResponse.username,
+        role: tokenResponse.role,
+        companyId: tokenResponse.companyId,
+        accessToken: tokenResponse.accessToken,
+        refreshToken: tokenResponse.refreshToken,
+        expiresAt: Date.now() + 15 * 60 * 1000, // 15 minutes
+      };
+
+      set({
+        session,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      });
+    } catch (err: any) {
+      const errorMessage = err?.message || 'Login failed. Please try again.';
+      set({
+        session: null,
+        isAuthenticated: false,
+        isLoading: false,
+        error: errorMessage,
+      });
+      throw err;
+    }
+  },
+
+  // ========================================================================
+  // logout()
+  // ========================================================================
+  logout: (): void => {
+    clearTokens();
+    set({
+      session: null,
+      isAuthenticated: false,
+      error: null,
+    });
+  },
+
+  // ========================================================================
+  // restoreSession()
+  // Restore session from localStorage on app initialization
+  // ========================================================================
+  restoreSession: (): void => {
+    const session = getSession();
+
+    if (session) {
+      // Check if session has expired
+      if (session.expiresAt > Date.now()) {
+        set({
+          session,
+          isAuthenticated: true,
+          error: null,
+        });
+      } else {
+        // Session expired, clear it
+        clearTokens();
+        set({
+          session: null,
+          isAuthenticated: false,
+          error: null,
+        });
+      }
+    } else {
+      set({
+        session: null,
+        isAuthenticated: false,
+        error: null,
+      });
+    }
+  },
+
+  // ========================================================================
+  // setSession()
+  // Manually update session (for programmatic updates)
+  // ========================================================================
+  setSession: (session: UserSession): void => {
+    saveTokens({
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
+      userId: session.userId,
+      username: session.username,
+      role: session.role,
+      companyId: session.companyId,
+    });
+
+    set({
+      session,
+      isAuthenticated: true,
+      error: null,
+    });
+  },
+
+  // ========================================================================
+  // clearError()
+  // Clear error state
+  // ========================================================================
+  clearError: (): void => {
+    set({ error: null });
+  },
+}));
