@@ -7,6 +7,7 @@ import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
+import { SearchInput } from '../../../components/ui/SearchInput';
 import { shiftService } from '../../../services/shift.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -217,15 +218,11 @@ export function ShiftListPage() {
 
       {/* Filters */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
-        <div className="relative">
-          <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Search..."
-            value={search}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search..."
+        />
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">

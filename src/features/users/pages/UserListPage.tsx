@@ -11,6 +11,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
+import { SearchInput } from '../../../components/ui/SearchInput';
 import { UserForm } from '../components/UserForm';
 import { userService } from '../../../services/user.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -250,15 +251,11 @@ export function UserListPage() {
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="flex-1 relative">
-          <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Search by username..."
-            value={search}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by username..."
+        />
       </div>
 
       {isLoading ? (
