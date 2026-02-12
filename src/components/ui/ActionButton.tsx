@@ -14,22 +14,22 @@ export interface ActionButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
 const variantConfig = {
   edit: {
     icon: FiEdit,
-    defaultClassName: 'text-blue-600 hover:text-blue-800',
+    defaultClassName: 'text-action-edit hover:text-action-edit-hover',
     label: 'Edit',
   },
   delete: {
     icon: FiTrash2,
-    defaultClassName: 'text-red-600 hover:text-red-800',
+    defaultClassName: 'text-action-delete hover:text-action-delete-hover',
     label: 'Delete',
   },
   assign: {
     icon: FiUsers,
-    defaultClassName: 'text-green-600 hover:text-green-800',
+    defaultClassName: 'text-action-assign hover:text-action-assign-hover',
     label: 'Assign',
   },
   reset: {
     icon: FiKey,
-    defaultClassName: 'text-purple-600 hover:text-purple-800',
+    defaultClassName: 'text-action-reset hover:text-action-reset-hover',
     label: 'Reset',
   },
 };

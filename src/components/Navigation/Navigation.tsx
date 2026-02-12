@@ -130,7 +130,7 @@ export default function Navigation() {
               `flex items-center gap-3 px-4 py-3 rounded-lg mb-1 transition-all duration-200 ${
                 isActive
                   ? 'bg-menu-active text-white shadow-md'
-                  : 'text-gray-300 hover:bg-blue-800 hover:text-white'
+                  : 'text-nav-inactive hover:bg-nav-inactive-hover hover:text-white'
               }`
             }
           >
