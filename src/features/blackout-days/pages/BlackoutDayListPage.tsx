@@ -11,6 +11,7 @@ import { blackoutDayService } from '../../../services/blackoutDay.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { BlackoutDayResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
+import { formatDate } from '../../../utils/date.utils';
 
 export function BlackoutDayListPage() {
   const { session } = useSession();
@@ -69,14 +70,6 @@ export function BlackoutDayListPage() {
     refetch();
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
 
   const columns = [
     {

@@ -12,6 +12,7 @@ import type { ShiftInstanceResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
 import { ShiftAssignmentModal } from '../components/ShiftAssignmentModal';
 import { ShiftFormModal } from '../components/ShiftFormModal';
+import { formatDate, formatTime } from '../../../utils/date.utils';
 
 export function ShiftListPage() {
   const { session } = useSession();
@@ -91,19 +92,6 @@ export function ShiftListPage() {
     setIsAssignmentModalOpen(false);
     setSelectedShift(null);
     refetch();
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const formatTime = (time: string) => {
-    return time;
   };
 
   const columns = [

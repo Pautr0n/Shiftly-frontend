@@ -11,6 +11,7 @@ import { availabilityService } from '../../../services/availability.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { AvailabilityResponseDto, AvailabilityType } from '../../../types/api.types';
 import toast from 'react-hot-toast';
+import { formatDate } from '../../../utils/date.utils';
 
 const typeColors: Record<AvailabilityType, 'success' | 'warning' | 'danger' | 'info'> = {
   AVAILABLE: 'success',
@@ -79,14 +80,6 @@ export function AvailabilityListPage() {
     refetch();
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
 
   const columns = [
     {

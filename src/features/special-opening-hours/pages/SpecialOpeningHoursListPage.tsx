@@ -11,6 +11,7 @@ import { specialOpeningHoursService } from '../../../services/specialOpeningHour
 import { useSession } from '../../auth/hooks/useSession';
 import type { SpecialOpeningHoursResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
+import { formatDate, formatTime } from '../../../utils/date.utils';
 
 export function SpecialOpeningHoursListPage() {
   const { session } = useSession();
@@ -70,18 +71,6 @@ export function SpecialOpeningHoursListPage() {
     refetch();
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const formatTime = (time: string) => {
-    return time;
-  };
 
   const columns = [
     {

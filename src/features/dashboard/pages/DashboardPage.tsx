@@ -4,6 +4,7 @@ import { useSession } from '../../auth/hooks/useSession';
 import { employeeService } from '../../../services/employee.service';
 import { shiftService } from '../../../services/shift.service';
 import { Badge } from '../../../components/ui/Badge';
+import { formatDate, formatTime } from '../../../utils/date.utils';
 
 export function DashboardPage() {
   const { session } = useSession();
@@ -109,17 +110,6 @@ export function DashboardPage() {
     },
   ];
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    });
-  };
-
-  const formatTime = (time: string) => {
-    return time;
-  };
 
   return (
     <div className="space-y-6">

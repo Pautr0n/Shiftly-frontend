@@ -11,6 +11,7 @@ import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { ShiftTemplateResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
+import { formatTime } from '../../../utils/date.utils';
 
 export function ShiftTemplateListPage() {
   const { session } = useSession();

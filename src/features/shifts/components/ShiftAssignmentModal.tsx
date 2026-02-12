@@ -9,6 +9,7 @@ import { employeeService } from '../../../services/employee.service';
 import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
 import type { ShiftInstanceResponseDto } from '../../../types/api.types';
+import { formatDate } from '../../../utils/date.utils';
 
 interface ShiftAssignmentModalProps {
   isOpen: boolean;
@@ -112,14 +113,6 @@ export function ShiftAssignmentModal({
   const availableEmployees =
     employees?.content.filter((e) => !assignedEmployeeIds.includes(e.id!)) || [];
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  };
 
   return (
     <Modal
