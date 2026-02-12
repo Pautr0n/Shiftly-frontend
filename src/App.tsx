@@ -11,6 +11,7 @@ import { CompanyListPage } from './features/companies/pages/CompanyListPage';
 import { LocationListPage } from './features/locations/pages/LocationListPage';
 import { LanguageListPage } from './features/languages/pages/LanguageListPage';
 import { UserListPage } from './features/users/pages/UserListPage';
+import { ShiftTemplateListPage } from './features/shift-templates/pages/ShiftTemplateListPage';
 
 function HomePage(): React.ReactElement {
   return (
@@ -59,6 +60,7 @@ function App(): React.ReactElement {
           <Route path="/positions" element={<PositionListPage />} />
           <Route path="/users" element={<UserListPage />} />
           <Route path="/languages" element={<LanguageListPage />} />
+          <Route path="/shift-templates" element={<ShiftTemplateListPage />} />
         </Route>
 
         <Route path="/forbidden" element={<ForbiddenPage />} />
