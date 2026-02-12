@@ -9,6 +9,7 @@ import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
 import { SearchInput } from '../../../components/ui/SearchInput';
+import { ActionButton } from '../../../components/ui/ActionButton';
 import { AvailabilityForm } from '../components/AvailabilityForm';
 import { availabilityService } from '../../../services/availability.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -120,24 +121,20 @@ export function AvailabilityListPage() {
       header: 'Actions',
       render: (avail: AvailabilityResponseDto) => (
         <div className="flex items-center gap-2">
-          <button
+          <ActionButton
+            variant="edit"
             onClick={(e) => {
               e.stopPropagation();
               handleEdit(avail);
             }}
-            className="text-blue-600 hover:text-blue-800"
-          >
-            <FiEdit className="h-4 w-4" />
-          </button>
-          <button
+          />
+          <ActionButton
+            variant="delete"
             onClick={(e) => {
               e.stopPropagation();
               handleDelete(avail.id);
             }}
-            className="text-red-600 hover:text-red-800"
-          >
-            <FiTrash2 className="h-4 w-4" />
-          </button>
+          />
         </div>
       ),
     },

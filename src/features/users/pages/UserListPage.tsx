@@ -12,6 +12,7 @@ import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
 import { SearchInput } from '../../../components/ui/SearchInput';
+import { ActionButton } from '../../../components/ui/ActionButton';
 import { UserForm } from '../components/UserForm';
 import { userService } from '../../../services/user.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -206,35 +207,28 @@ export function UserListPage() {
             )}
           </button>
           {(session?.role === 'SUPERADMIN' || session?.role === 'COMPANYADMIN') && (
-            <button
+            <ActionButton
+              variant="reset"
               onClick={(e) => {
                 e.stopPropagation();
                 handleResetPassword(user);
               }}
-              className="text-purple-600 hover:text-purple-800"
-              title="Reset Password"
-            >
-              <FiKey className="h-4 w-4" />
-            </button>
+            />
           )}
-          <button
+          <ActionButton
+            variant="edit"
             onClick={(e) => {
               e.stopPropagation();
               handleEdit(user);
             }}
-            className="text-blue-600 hover:text-blue-800"
-          >
-            <FiEdit className="h-4 w-4" />
-          </button>
-          <button
+          />
+          <ActionButton
+            variant="delete"
             onClick={(e) => {
               e.stopPropagation();
               handleDelete(user.id);
             }}
-            className="text-red-600 hover:text-red-800"
-          >
-            <FiTrash2 className="h-4 w-4" />
-          </button>
+          />
         </div>
       ),
     },
