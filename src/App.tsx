@@ -12,6 +12,8 @@ import { LocationListPage } from './features/locations/pages/LocationListPage';
 import { LanguageListPage } from './features/languages/pages/LanguageListPage';
 import { UserListPage } from './features/users/pages/UserListPage';
 import { ShiftTemplateListPage } from './features/shift-templates/pages/ShiftTemplateListPage';
+import { BlackoutDayListPage } from './features/blackout-days/pages/BlackoutDayListPage';
+import { SpecialOpeningHoursListPage } from './features/special-opening-hours/pages/SpecialOpeningHoursListPage';
 
 function HomePage(): React.ReactElement {
   return (
@@ -61,6 +63,8 @@ function App(): React.ReactElement {
           <Route path="/users" element={<UserListPage />} />
           <Route path="/languages" element={<LanguageListPage />} />
           <Route path="/shift-templates" element={<ShiftTemplateListPage />} />
+          <Route path="/blackout-days" element={<BlackoutDayListPage />} />
+          <Route path="/special-opening-hours" element={<SpecialOpeningHoursListPage />} />
         </Route>
 
         <Route path="/forbidden" element={<ForbiddenPage />} />
