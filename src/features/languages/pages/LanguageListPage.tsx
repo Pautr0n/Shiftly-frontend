@@ -10,6 +10,7 @@ import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { LanguageForm } from '../components/LanguageForm';
 import { languageService } from '../../../services/language.service';
 import type { LanguageResponseDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 
 export function LanguageListPage() {
@@ -103,17 +104,11 @@ export function LanguageListPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Languages</h1>
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Language
-        </Button>
-      </div>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Languages</h1>
 
-      <div className="flex items-center gap-4">
-        <div className="flex-1 relative">
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <div className="flex-1 min-w-0 relative">
           <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
             placeholder="Search by code or name..."
@@ -122,12 +117,16 @@ export function LanguageListPage() {
             className="pl-10"
           />
         </div>
+        <Button onClick={handleCreate}>
+          <FiPlus className="mr-2 h-4 w-4" />
+          Create Language
+        </Button>
       </div>
 
       {isLoading ? (
         <LoadingSpinner message="Loading languages..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={filteredLanguages}
             columns={columns}
@@ -139,7 +138,7 @@ export function LanguageListPage() {
               Showing {filteredLanguages.length} language{filteredLanguages.length !== 1 ? 's' : ''}
             </p>
           )}
-        </>
+        </div>
       )}
 
       <Modal

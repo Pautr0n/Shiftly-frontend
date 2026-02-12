@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { useSession } from "../features/auth/hooks/useSession";
+import { companyService } from '../services/company.service';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -6,6 +8,17 @@ interface HeaderProps {
 
 export default function Header({ onMenuClick }: HeaderProps) {
   const { session, logout } = useSession();
+
+  const { data: company } = useQuery({
+    queryKey: ['company', session?.companyId],
+    queryFn: () => companyService.getCompanyById(session!.companyId!),
+    enabled: !!session?.companyId,
+  });
+
+  const headerTitle =
+    session?.role === 'SUPERADMIN'
+      ? 'SuperAdmin'
+      : company?.name ?? (session?.companyId ? '…' : '');
 
   return (
     <header className="flex items-center justify-between bg-white border-b border-gray-200 shadow-sm px-6 py-4 w-full">
@@ -19,8 +32,8 @@ export default function Header({ onMenuClick }: HeaderProps) {
         </svg>
       </button>
 
-      {/* Title - will be dynamic based on route */}
-      <h1 className="text-lg font-semibold text-gray-800 hidden md:block">Dashboard</h1>
+      {/* Title: company name or SuperAdmin */}
+      <h1 className="text-lg font-semibold text-gray-800 hidden md:block">{headerTitle || 'Dashboard'}</h1>
 
       {/* Right side utilities */}
       <div className="flex items-center gap-4">

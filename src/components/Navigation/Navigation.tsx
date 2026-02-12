@@ -119,7 +119,7 @@ export default function Navigation() {
     : navItems.filter((item) => item.roles.includes(userRole));
 
   return (
-    <nav className="flex flex-col p-3">
+    <nav className="flex flex-col gap-2 py-4">
       {visibleItems.map((item) => {
         const Icon = item.icon;
         return (
@@ -127,14 +127,14 @@ export default function Navigation() {
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-lg mb-1 transition-all duration-200 ${
+              `flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive
                   ? 'bg-[#28A745] text-white shadow-md'
                   : 'text-white hover:bg-white/10 hover:text-white'
               }`
             }
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-5 w-5 flex-shrink-0" />
             <span className="font-medium">{item.label}</span>
           </NavLink>
         );

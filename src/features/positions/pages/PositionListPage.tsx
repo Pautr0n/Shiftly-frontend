@@ -10,6 +10,7 @@ import { positionService } from '../../../services/position.service';
 import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
 import type { PositionDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 
 export function PositionListPage() {
   const { session } = useSession();
@@ -124,7 +125,7 @@ export function PositionListPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className={LAYOUT_SPACING.sectionGap}>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
         <Button onClick={handleCreate}>
@@ -136,11 +137,13 @@ export function PositionListPage() {
       {isLoading ? (
         <LoadingSpinner message="Loading positions..." />
       ) : (
-        <Table
-          data={positions || []}
-          columns={columns}
-          emptyMessage="No positions found"
-        />
+        <div className={LAYOUT_SPACING.dataContainerMt}>
+            <Table
+            data={positions || []}
+            columns={columns}
+            emptyMessage="No positions found"
+          />
+        </div>
       )}
 
       <Modal

@@ -17,6 +17,7 @@ import { UserForm } from '../components/UserForm';
 import { userService } from '../../../services/user.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { UserResponseDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 
 const resetPasswordSchema = z.object({
@@ -235,27 +236,26 @@ export function UserListPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Users</h1>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Users</h1>
+
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by username..."
+          className="flex-1 min-w-0"
+        />
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create User
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search by username..."
-        />
-      </div>
-
       {isLoading ? (
         <LoadingSpinner message="Loading users..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={data?.content || []}
             columns={columns}
@@ -265,7 +265,7 @@ export function UserListPage() {
           {data && data.totalPages > 1 && (
             <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
-        </>
+        </div>
       )}
 
       <Modal

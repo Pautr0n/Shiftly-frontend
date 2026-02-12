@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import { ShiftAssignmentModal } from '../components/ShiftAssignmentModal';
 import { ShiftFormModal } from '../components/ShiftFormModal';
 import { formatDate, formatTime } from '../../../utils/date.utils';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 
 export function ShiftListPage() {
   const { session } = useSession();
@@ -201,7 +202,7 @@ export function ShiftListPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={LAYOUT_SPACING.sectionGap}>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Shifts</h1>
         <Button onClick={handleCreate}>
@@ -211,7 +212,7 @@ export function ShiftListPage() {
       </div>
 
       {/* Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+      <div className={`grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <SearchInput
           value={search}
           onChange={setSearch}
@@ -261,7 +262,7 @@ export function ShiftListPage() {
       {isLoading ? (
         <LoadingSpinner message="Loading shifts..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={data?.content || []}
             columns={columns}
@@ -271,7 +272,7 @@ export function ShiftListPage() {
           {data && data.totalPages > 1 && (
             <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
-        </>
+        </div>
       )}
 
       {/* Shift Form Modal */}

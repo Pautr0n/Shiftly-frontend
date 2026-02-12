@@ -14,6 +14,7 @@ import { ActionButton } from '../../../components/ui/ActionButton';
 import { EmployeeForm } from '../components/EmployeeForm';
 import { employeeService } from '../../../services/employee.service';
 import type { EmployeeResponseDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 
 export function EmployeeListPage() {
@@ -144,27 +145,26 @@ export function EmployeeListPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Employees</h1>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Employees</h1>
+
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by name or email..."
+          className="flex-1 min-w-0"
+        />
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Employee
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search by name or email..."
-        />
-      </div>
-
       {isLoading ? (
         <LoadingSpinner message="Loading employees..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={data?.content || []}
             columns={columns}
@@ -175,7 +175,7 @@ export function EmployeeListPage() {
           {data && data.totalPages > 1 && (
             <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
-        </>
+        </div>
       )}
 
       <Modal

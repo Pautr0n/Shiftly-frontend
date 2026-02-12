@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2 } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
+import { SearchInput } from '../../../components/ui/SearchInput';
 import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { LocationForm } from '../components/LocationForm';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { LocationResponseDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 
 export function LocationListPage() {
@@ -113,31 +114,26 @@ export function LocationListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Locations</h1>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Locations</h1>
+
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by name or address..."
+          className="flex-1 min-w-0"
+        />
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Location
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="flex-1 relative">
-          <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-          <Input
-            placeholder="Search by name or address..."
-            value={search}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-      </div>
-
       {isLoading ? (
         <LoadingSpinner message="Loading locations..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={filteredLocations}
             columns={columns}
@@ -149,7 +145,7 @@ export function LocationListPage() {
               Showing {filteredLocations.length} location{filteredLocations.length !== 1 ? 's' : ''}
             </p>
           )}
-        </>
+        </div>
       )}
 
       <Modal

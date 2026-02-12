@@ -13,6 +13,7 @@ import { AvailabilityForm } from '../components/AvailabilityForm';
 import { availabilityService } from '../../../services/availability.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { AvailabilityResponseDto, AvailabilityType } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 import { formatDate } from '../../../utils/date.utils';
 
@@ -150,27 +151,26 @@ export function AvailabilityListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Employee Availability</h1>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Employee Availability</h1>
+
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by employee, type, or date..."
+          className="flex-1 min-w-0"
+        />
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Availability
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search by employee, type, or date..."
-        />
-      </div>
-
       {isLoading ? (
         <LoadingSpinner message="Loading availability..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={filteredAvailability}
             columns={columns}
@@ -180,7 +180,7 @@ export function AvailabilityListPage() {
           {data && data.totalPages > 1 && (
             <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
-        </>
+        </div>
       )}
 
       <Modal

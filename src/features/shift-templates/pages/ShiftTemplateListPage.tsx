@@ -14,6 +14,7 @@ import { ShiftTemplateForm } from '../components/ShiftTemplateForm';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { ShiftTemplateResponseDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 import { formatTime } from '../../../utils/date.utils';
 
@@ -205,27 +206,26 @@ export function ShiftTemplateListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Shift Templates</h1>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Shift Templates</h1>
+
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by location or description..."
+          className="flex-1 min-w-0"
+        />
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Template
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search by location or description..."
-        />
-      </div>
-
       {isLoading ? (
         <LoadingSpinner message="Loading shift templates..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={filteredTemplates}
             columns={columns}
@@ -235,7 +235,7 @@ export function ShiftTemplateListPage() {
           {data && data.totalPages > 1 && (
             <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
-        </>
+        </div>
       )}
 
       <Modal

@@ -14,6 +14,7 @@ import { SpecialOpeningHoursForm } from '../components/SpecialOpeningHoursForm';
 import { specialOpeningHoursService } from '../../../services/specialOpeningHours.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { SpecialOpeningHoursResponseDto } from '../../../types/api.types';
+import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 import { formatDate, formatTime } from '../../../utils/date.utils';
 
@@ -151,27 +152,26 @@ export function SpecialOpeningHoursListPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Special Opening Hours</h1>
+    <div className={LAYOUT_SPACING.sectionGap}>
+      <h1 className="text-2xl font-bold text-gray-900">Special Opening Hours</h1>
+
+      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search by date, location, or reason..."
+          className="flex-1 min-w-0"
+        />
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Special Hours
         </Button>
       </div>
 
-      <div className="flex items-center gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search by date, location, or reason..."
-        />
-      </div>
-
       {isLoading ? (
         <LoadingSpinner message="Loading special opening hours..." />
       ) : (
-        <>
+        <div className={LAYOUT_SPACING.dataContainerMt}>
           <Table
             data={filteredSpecialHours}
             columns={columns}
@@ -181,7 +181,7 @@ export function SpecialOpeningHoursListPage() {
           {data && data.totalPages > 1 && (
             <Pagination data={data} onPageChange={(page) => setPage(page)} />
           )}
-        </>
+        </div>
       )}
 
       <Modal
