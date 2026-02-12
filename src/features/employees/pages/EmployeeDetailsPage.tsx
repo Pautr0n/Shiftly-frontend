@@ -10,6 +10,7 @@ import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import { Select } from '../../../components/ui/Select';
 import { Modal } from '../../../components/ui/Modal';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { employeeService } from '../../../services/employee.service';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { locationService } from '../../../services/location.service';
@@ -115,12 +116,7 @@ export function EmployeeDetailsPage() {
   ];
 
   if (isLoading) {
-    return (
-      <div className="text-center py-12">
-        <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-        <p className="mt-2 text-gray-500">Loading employee...</p>
-      </div>
-    );
+    return <LoadingSpinner message="Loading employee..." />;
   }
 
   if (!employee) {

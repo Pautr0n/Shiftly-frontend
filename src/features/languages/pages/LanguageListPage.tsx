@@ -6,6 +6,7 @@ import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { LanguageForm } from '../components/LanguageForm';
 import { languageService } from '../../../services/language.service';
 import type { LanguageResponseDto } from '../../../types/api.types';
@@ -124,10 +125,7 @@ export function LanguageListPage() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-          <p className="mt-2 text-gray-500">Loading languages...</p>
-        </div>
+        <LoadingSpinner message="Loading languages..." />
       ) : (
         <>
           <Table

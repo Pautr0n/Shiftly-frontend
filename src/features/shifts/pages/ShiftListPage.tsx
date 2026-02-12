@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { shiftService } from '../../../services/shift.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -266,10 +267,7 @@ export function ShiftListPage() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-          <p className="mt-2 text-gray-500">Loading shifts...</p>
-        </div>
+        <LoadingSpinner message="Loading shifts..." />
       ) : (
         <>
           <Table

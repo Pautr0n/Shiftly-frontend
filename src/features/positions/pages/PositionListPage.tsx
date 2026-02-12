@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Modal } from '../../../components/ui/Modal';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { positionService } from '../../../services/position.service';
 import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
@@ -133,10 +134,7 @@ export function PositionListPage() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-          <p className="mt-2 text-gray-500">Loading positions...</p>
-        </div>
+        <LoadingSpinner message="Loading positions..." />
       ) : (
         <Table
           data={positions || []}

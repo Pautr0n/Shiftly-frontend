@@ -6,6 +6,7 @@ import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
+import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { ShiftTemplateForm } from '../components/ShiftTemplateForm';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
@@ -85,10 +86,6 @@ export function ShiftTemplateListPage() {
     refetch();
   };
 
-  const formatTime = (time: string) => {
-    // Assuming time is in HH:mm format
-    return time;
-  };
 
   const columns = [
     {
@@ -231,10 +228,7 @@ export function ShiftTemplateListPage() {
       </div>
 
       {isLoading ? (
-        <div className="text-center py-12">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-          <p className="mt-2 text-gray-500">Loading shift templates...</p>
-        </div>
+        <LoadingSpinner message="Loading shift templates..." />
       ) : (
         <>
           <Table
