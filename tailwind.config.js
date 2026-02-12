@@ -7,33 +7,33 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#3b82f6",
-        sidebar: "#1e3a8a", // Dark blue
-        background: "#f5f5f5", // Very light gray
-        text: "#111827",
-        accent: "#40e0d0", // Light green/turquoise
-        "menu-active": "#40e0d0", // Light green/turquoise for active menu
-        "header-bg": "#f9fafb", // White/light gray for header
-        // Semantic action colors - use these instead of hardcoded blue/red/green
+        primary: "#0D6EFD", // Royal blue for primary buttons
+        sidebar: "#1A2B42", // Dark navy blue for sidebar
+        background: "#F8F9FA", // Very light gray for main background
+        text: "#212529", // Dark gray/black for primary text
+        accent: "#28A745", // Vibrant green for active states and primary actions
+        "menu-active": "#28A745", // Green for active navigation item
+        "header-bg": "#FFFFFF", // White for header background
+        // Semantic action colors
         "action-edit": {
-          DEFAULT: "#2563eb", // blue-600
-          hover: "#1e40af", // blue-800
+          DEFAULT: "#007BFF", // Medium blue
+          hover: "#0056B3", // Darker blue
         },
         "action-delete": {
-          DEFAULT: "#dc2626", // red-600
-          hover: "#991b1b", // red-800
+          DEFAULT: "#DC3545", // Red for delete
+          hover: "#C82333", // Darker red
         },
         "action-assign": {
-          DEFAULT: "#16a34a", // green-600
-          hover: "#166534", // green-800
+          DEFAULT: "#28A745", // Green
+          hover: "#218838", // Darker green
         },
         "action-reset": {
-          DEFAULT: "#9333ea", // purple-600
-          hover: "#6b21a8", // purple-800
+          DEFAULT: "#6C757D", // Gray
+          hover: "#5A6268", // Darker gray
         },
         "nav-inactive": {
-          DEFAULT: "#d1d5db", // gray-300
-          hover: "#1e40af", // blue-800
+          DEFAULT: "#FFFFFF", // White text/icons on dark sidebar
+          hover: "#E9ECEF", // Light gray hover
         },
       },
       fontFamily: {

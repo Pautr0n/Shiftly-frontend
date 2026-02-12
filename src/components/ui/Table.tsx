@@ -25,14 +25,14 @@ export function Table<T extends { id?: number }>({
 }: TableProps<T>) {
   if (data.length === 0) {
     return (
-      <div className="rounded-lg border border-gray-200 bg-white p-8 text-center">
+      <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-md">
         <p className="text-gray-500">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className={cn('overflow-x-auto rounded-lg border border-gray-200', className)}>
+    <div className={cn('overflow-x-auto rounded-xl border border-gray-200 shadow-md', className)}>
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>

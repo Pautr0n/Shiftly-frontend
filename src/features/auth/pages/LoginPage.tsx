@@ -55,11 +55,21 @@ export function LoginPage(): React.ReactElement {
   return (
     <div className="min-h-screen w-screen flex flex-col items-center justify-center bg-background p-4">
       {/* Login Card */}
-      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
-        {/* Title */}
-        <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
-          Shifterizator
-        </h1>
+      <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-8">
+        {/* Logo and Title */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <img 
+            src="/logo.png" 
+            alt="Shifterizator Logo" 
+            className="h-12 w-12 object-contain"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+          <h1 className="text-3xl font-bold text-gray-800">
+            Shifterizator
+          </h1>
+        </div>
 
         {/* Error Messages */}
         {(error || validationError) && (
@@ -112,7 +122,7 @@ export function LoginPage(): React.ReactElement {
 
             <a
               href="#"
-              className="text-sm text-accent hover:text-blue-600 hover:underline"
+              className="text-sm text-primary hover:text-primary/80 hover:underline"
               onClick={(e) => {
                 e.preventDefault();
                 // TODO: Implement forgot password
@@ -126,7 +136,7 @@ export function LoginPage(): React.ReactElement {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-accent hover:bg-[#38d9c9] text-white font-semibold py-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+            className="w-full bg-accent hover:bg-accent/90 text-white font-semibold py-3 rounded-full shadow-md hover:shadow-lg"
           >
             {isLoading ? 'Signing in...' : 'Login'}
           </Button>

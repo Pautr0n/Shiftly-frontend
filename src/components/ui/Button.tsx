@@ -21,17 +21,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
+      'inline-flex items-center justify-center font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
 
     const variants = {
       primary:
-        'bg-primary text-white hover:bg-primary/90 focus-visible:ring-primary',
+        'bg-primary text-white hover:bg-primary/90 focus-visible:ring-primary rounded-full shadow-md hover:shadow-lg',
       secondary:
-        'bg-gray-200 text-gray-900 hover:bg-gray-300 focus-visible:ring-gray-400',
+        'bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 focus-visible:ring-gray-400 rounded-lg',
       danger:
-        'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
+        'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 rounded-lg shadow-md hover:shadow-lg',
       ghost:
-        'hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400',
+        'hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400 rounded-lg',
     };
 
     const sizes = {

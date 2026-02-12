@@ -59,7 +59,7 @@ export function Modal({
     >
       <div
         className={cn(
-          'relative w-full rounded-lg bg-white shadow-xl',
+          'relative w-full rounded-xl bg-white shadow-2xl',
           sizes[size]
         )}
         onClick={(e) => e.stopPropagation()}

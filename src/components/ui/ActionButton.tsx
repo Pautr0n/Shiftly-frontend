@@ -48,7 +48,7 @@ export function ActionButton({
   return (
     <button
       className={cn(
-        'p-2 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2',
+        'p-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2',
         config.defaultClassName,
         className
       )}
