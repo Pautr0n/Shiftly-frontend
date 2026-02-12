@@ -1,0 +1,249 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { FiX, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
+import { Button } from '../../../components/ui/Button';
+import { Modal } from '../../../components/ui/Modal';
+import { Badge } from '../../../components/ui/Badge';
+import { shiftService } from '../../../services/shift.service';
+import { employeeService } from '../../../services/employee.service';
+import { useSession } from '../../auth/hooks/useSession';
+import toast from 'react-hot-toast';
+import type { ShiftInstanceResponseDto } from '../../../types/api.types';
+
+interface ShiftAssignmentModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  shift: ShiftInstanceResponseDto;
+}
+
+export function ShiftAssignmentModal({
+  isOpen,
+  onClose,
+  shift,
+}: ShiftAssignmentModalProps) {
+  const { session } = useSession();
+  const queryClient = useQueryClient();
+  const companyId = session?.companyId;
+
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
+
+  // Fetch assignments for this shift
+  const { data: assignments, refetch: refetchAssignments } = useQuery({
+    queryKey: ['shift-assignments', shift.id],
+    queryFn: () => shiftService.getShiftAssignments(shift.id),
+  });
+
+  // Fetch available employees
+  const { data: employees } = useQuery({
+    queryKey: ['employees', companyId],
+    queryFn: () =>
+      employeeService.getEmployees({
+        companyId: companyId!,
+        size: 1000,
+      }),
+    enabled: !!companyId,
+  });
+
+  const assignMutation = useMutation({
+    mutationFn: (employeeId: number) =>
+      shiftService.assignEmployee({
+        shiftInstanceId: shift.id,
+        employeeId,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['shift-assignments', shift.id] });
+      queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      toast.success('Employee assigned successfully');
+      setSelectedEmployeeId(null);
+      refetchAssignments();
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to assign employee');
+    },
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (assignmentId: number) =>
+      shiftService.removeAssignment(assignmentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['shift-assignments', shift.id] });
+      queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      toast.success('Assignment removed successfully');
+      refetchAssignments();
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to remove assignment');
+    },
+  });
+
+  const confirmMutation = useMutation({
+    mutationFn: (assignmentId: number) =>
+      shiftService.confirmAssignment(assignmentId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['shift-assignments', shift.id] });
+      toast.success('Assignment confirmed');
+      refetchAssignments();
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || 'Failed to confirm assignment');
+    },
+  });
+
+  const handleAssign = () => {
+    if (selectedEmployeeId) {
+      assignMutation.mutate(selectedEmployeeId);
+    }
+  };
+
+  const handleRemove = (assignmentId: number) => {
+    if (confirm('Are you sure you want to remove this assignment?')) {
+      removeMutation.mutate(assignmentId);
+    }
+  };
+
+  const handleConfirm = (assignmentId: number) => {
+    confirmMutation.mutate(assignmentId);
+  };
+
+  // Get assigned employee IDs
+  const assignedEmployeeIds = assignments?.map((a) => a.employeeId) || [];
+
+  // Filter out already assigned employees
+  const availableEmployees =
+    employees?.content.filter((e) => !assignedEmployeeIds.includes(e.id!)) || [];
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`Assign Employees - ${formatDate(shift.date)}`}
+      size="lg"
+    >
+      <div className="space-y-4">
+        {/* Shift Info */}
+        <div className="p-4 bg-gray-50 rounded-lg">
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <div>
+              <span className="font-medium">Location:</span> {shift.locationName}
+            </div>
+            <div>
+              <span className="font-medium">Time:</span> {shift.startTime} -{' '}
+              {shift.endTime}
+            </div>
+            <div>
+              <span className="font-medium">Required:</span> {shift.requiredEmployees}
+            </div>
+            <div>
+              <span className="font-medium">Assigned:</span>{' '}
+              {shift.assignedEmployeesCount}
+            </div>
+          </div>
+        </div>
+
+        {/* Assign New Employee */}
+        <div className="border-t pt-4">
+          <h3 className="text-sm font-medium mb-2">Assign Employee</h3>
+          <div className="flex gap-2">
+            <select
+              value={selectedEmployeeId || ''}
+              onChange={(e) =>
+                setSelectedEmployeeId(e.target.value ? Number(e.target.value) : null)
+              }
+              className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm"
+            >
+              <option value="">Select employee...</option>
+              {availableEmployees.map((emp) => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.name} {emp.surname}
+                </option>
+              ))}
+            </select>
+            <Button
+              onClick={handleAssign}
+              disabled={!selectedEmployeeId || assignMutation.isPending}
+              isLoading={assignMutation.isPending}
+            >
+              Assign
+            </Button>
+          </div>
+        </div>
+
+        {/* Current Assignments */}
+        <div className="border-t pt-4">
+          <h3 className="text-sm font-medium mb-2">
+            Assigned Employees ({assignments?.length || 0})
+          </h3>
+          {!assignments || assignments.length === 0 ? (
+            <p className="text-sm text-gray-500">No employees assigned yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {assignments.map((assignment) => (
+                <div
+                  key={assignment.id}
+                  className="flex items-center justify-between p-3 border border-gray-200 rounded-lg"
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">
+                        {assignment.employeeName}
+                      </span>
+                      {assignment.isConfirmed ? (
+                        <Badge variant="success" className="text-xs">
+                          <FiCheckCircle className="mr-1 h-3 w-3" />
+                          Confirmed
+                        </Badge>
+                      ) : (
+                        <Badge variant="warning" className="text-xs">
+                          Pending
+                        </Badge>
+                      )}
+                    </div>
+                    {assignment.warnings && assignment.warnings.length > 0 && (
+                      <div className="mt-1 flex items-start gap-1">
+                        <FiAlertCircle className="h-3 w-3 text-yellow-600 mt-0.5" />
+                        <div className="text-xs text-yellow-700">
+                          {assignment.warnings.join(', ')}
+                        </div>
+                      </div>
+                    )}
+                    <div className="text-xs text-gray-500 mt-1">
+                      Assigned: {new Date(assignment.assignedAt).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {!assignment.isConfirmed && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleConfirm(assignment.id)}
+                        isLoading={confirmMutation.isPending}
+                      >
+                        Confirm
+                      </Button>
+                    )}
+                    <button
+                      onClick={() => handleRemove(assignment.id)}
+                      className="text-red-600 hover:text-red-800"
+                      disabled={removeMutation.isPending}
+                    >
+                      <FiX className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+}
