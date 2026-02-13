@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiUsers } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiEdit, FiTrash2, FiUsers, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
@@ -9,9 +9,11 @@ import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
 import { SearchInput } from '../../../components/ui/SearchInput';
 import { ActionButton } from '../../../components/ui/ActionButton';
+import { CompanyPicker } from '../../../components/CompanyPicker';
 import { shiftService } from '../../../services/shift.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { ShiftInstanceResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
 import { ShiftAssignmentModal } from '../components/ShiftAssignmentModal';
@@ -22,7 +24,8 @@ import { LAYOUT_SPACING } from '../../../utils/constants';
 export function ShiftListPage() {
   const { session } = useSession();
   const queryClient = useQueryClient();
-  const companyId = session?.companyId;
+  const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const companyId = effectiveCompanyId;
 
   const [page, setPage] = useState(0);
   const [size] = useState(20);
@@ -191,6 +194,15 @@ export function ShiftListPage() {
     },
   ];
 
+  if (showCompanyPicker) {
+    return (
+      <CompanyPicker
+        title="Select company for Shifts"
+        onSelectCompany={setCompanyId}
+      />
+    );
+  }
+
   if (!companyId) {
     return (
       <div className="text-center py-12">
@@ -205,7 +217,15 @@ export function ShiftListPage() {
     <div className={LAYOUT_SPACING.sectionGap}>
       {/* Page Title and Action */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-gray-900">Shifts</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold text-gray-900">Shifts</h1>
+          {session?.role === 'SUPERADMIN' && companyId && (
+            <Button variant="secondary" size="sm" onClick={clearCompanyId}>
+              <FiArrowLeft className="mr-2 h-4 w-4" />
+              Change company
+            </Button>
+          )}
+        </div>
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Shift

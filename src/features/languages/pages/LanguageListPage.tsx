@@ -1,19 +1,26 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiEdit, FiTrash2, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
+import { CompanyPicker } from '../../../components/CompanyPicker';
 import { LanguageForm } from '../components/LanguageForm';
 import { languageService } from '../../../services/language.service';
+import { useSession } from '../../auth/hooks/useSession';
+import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { LanguageResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 
 export function LanguageListPage() {
+  const { session } = useSession();
+  const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const companyId = effectiveCompanyId;
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLanguage, setEditingLanguage] = useState<LanguageResponseDto | null>(null);
   const [search, setSearch] = useState('');
@@ -103,9 +110,26 @@ export function LanguageListPage() {
     },
   ];
 
+  if (showCompanyPicker) {
+    return (
+      <CompanyPicker
+        title="Select company for Languages"
+        onSelectCompany={setCompanyId}
+      />
+    );
+  }
+
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <h1 className="text-2xl font-bold text-gray-900">Languages</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold text-gray-900">Languages</h1>
+        {session?.role === 'SUPERADMIN' && companyId && (
+          <Button variant="secondary" size="sm" onClick={clearCompanyId}>
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Change company
+          </Button>
+        )}
+      </div>
 
       <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <div className="flex-1 min-w-0 relative">

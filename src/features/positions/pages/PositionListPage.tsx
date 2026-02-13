@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FiPlus, FiEdit, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
+import { CompanyPicker } from '../../../components/CompanyPicker';
 import { positionService } from '../../../services/position.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import toast from 'react-hot-toast';
 import type { PositionDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '../../../utils/constants';
@@ -15,7 +17,8 @@ import { LAYOUT_SPACING } from '../../../utils/constants';
 export function PositionListPage() {
   const { session } = useSession();
   const queryClient = useQueryClient();
-  const companyId = session?.companyId;
+  const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const companyId = effectiveCompanyId;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPosition, setEditingPosition] = useState<PositionDto | null>(null);
   const [positionName, setPositionName] = useState('');
@@ -124,9 +127,34 @@ export function PositionListPage() {
     },
   ];
 
+  if (showCompanyPicker) {
+    return (
+      <CompanyPicker
+        title="Select company for Positions"
+        onSelectCompany={setCompanyId}
+      />
+    );
+  }
+
+  if (!companyId) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-500">No company assigned. Please contact an administrator.</p>
+      </div>
+    );
+  }
+
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
+        {session?.role === 'SUPERADMIN' && companyId && (
+          <Button variant="secondary" size="sm" onClick={clearCompanyId}>
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Change company
+          </Button>
+        )}
+      </div>
 
       <div className={`flex items-center justify-end ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <Button onClick={handleCreate}>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiEdit, FiTrash2, FiCheckCircle, FiXCircle, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
@@ -10,9 +10,11 @@ import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
 import { SearchInput } from '../../../components/ui/SearchInput';
 import { ActionButton } from '../../../components/ui/ActionButton';
+import { CompanyPicker } from '../../../components/CompanyPicker';
 import { ShiftTemplateForm } from '../components/ShiftTemplateForm';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { ShiftTemplateResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
@@ -20,7 +22,8 @@ import { formatTime } from '../../../utils/date.utils';
 
 export function ShiftTemplateListPage() {
   const { session } = useSession();
-  const companyId = session?.companyId;
+  const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const companyId = effectiveCompanyId;
 
   const [page, setPage] = useState(0);
   const [size] = useState(20);
@@ -35,8 +38,8 @@ export function ShiftTemplateListPage() {
       shiftTemplateService.getShiftTemplates({
         page,
         size,
-        locationId: companyId ? undefined : undefined, // Filter by company's locations if needed
       }),
+    enabled: !!companyId,
   });
 
   // Filter by search term
@@ -83,6 +86,23 @@ export function ShiftTemplateListPage() {
       toast.error(error?.message || 'Failed to update shift template status');
     }
   };
+
+  if (showCompanyPicker) {
+    return (
+      <CompanyPicker
+        title="Select company for Shift Templates"
+        onSelectCompany={setCompanyId}
+      />
+    );
+  }
+
+  if (!companyId) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-500">No company assigned. Please contact an administrator.</p>
+      </div>
+    );
+  }
 
   const handleModalClose = () => {
     setIsModalOpen(false);
@@ -195,19 +215,17 @@ export function ShiftTemplateListPage() {
     },
   ];
 
-  if (!companyId) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-gray-500">
-          No company assigned. Please contact an administrator.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <h1 className="text-2xl font-bold text-gray-900">Shift Templates</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold text-gray-900">Shift Templates</h1>
+        {session?.role === 'SUPERADMIN' && companyId && (
+          <Button variant="secondary" size="sm" onClick={clearCompanyId}>
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Change company
+          </Button>
+        )}
+      </div>
 
       <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <SearchInput

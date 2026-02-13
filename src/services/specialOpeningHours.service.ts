@@ -9,6 +9,7 @@ export const specialOpeningHoursService = {
   // Get paginated list of special opening hours
   getSpecialOpeningHours: async (params?: {
     locationId?: number;
+    companyId?: number;
     startDate?: string;
     endDate?: string;
     appliesToCompany?: boolean;

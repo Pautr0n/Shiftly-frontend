@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus } from 'react-icons/fi';
+import { FiPlus, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
@@ -9,9 +9,11 @@ import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { Pagination } from '../../../components/ui/Pagination';
 import { SearchInput } from '../../../components/ui/SearchInput';
 import { ActionButton } from '../../../components/ui/ActionButton';
+import { CompanyPicker } from '../../../components/CompanyPicker';
 import { AvailabilityForm } from '../components/AvailabilityForm';
 import { availabilityService } from '../../../services/availability.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { AvailabilityResponseDto, AvailabilityType } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
@@ -28,7 +30,8 @@ const typeColors: Record<AvailabilityType, 'success' | 'warning' | 'danger' | 'i
 
 export function AvailabilityListPage() {
   const { session } = useSession();
-  const companyId = session?.companyId;
+  const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const companyId = effectiveCompanyId;
 
   const [page, setPage] = useState(0);
   const [size] = useState(20);
@@ -44,6 +47,7 @@ export function AvailabilityListPage() {
         page,
         size,
       }),
+    enabled: !!companyId,
   });
 
   // Filter by search term
@@ -140,6 +144,15 @@ export function AvailabilityListPage() {
     },
   ];
 
+  if (showCompanyPicker) {
+    return (
+      <CompanyPicker
+        title="Select company for Availability"
+        onSelectCompany={setCompanyId}
+      />
+    );
+  }
+
   if (!companyId) {
     return (
       <div className="text-center py-12">
@@ -152,7 +165,15 @@ export function AvailabilityListPage() {
 
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <h1 className="text-2xl font-bold text-gray-900">Employee Availability</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-bold text-gray-900">Employee Availability</h1>
+        {session?.role === 'SUPERADMIN' && companyId && (
+          <Button variant="secondary" size="sm" onClick={clearCompanyId}>
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Change company
+          </Button>
+        )}
+      </div>
 
       <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <SearchInput

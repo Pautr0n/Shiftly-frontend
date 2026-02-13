@@ -1,21 +1,33 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus, FiEdit, FiTrash2 } from 'react-icons/fi';
+import { FiPlus, FiEdit, FiTrash2, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Table } from '../../../components/ui/Table';
 import { SearchInput } from '../../../components/ui/SearchInput';
 import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
+import { CompanyPicker } from '../../../components/CompanyPicker';
 import { LocationForm } from '../components/LocationForm';
 import { locationService } from '../../../services/location.service';
+import { getSession } from '../../../services/api';
 import { useSession } from '../../auth/hooks/useSession';
+import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { LocationResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '../../../utils/constants';
 import toast from 'react-hot-toast';
 
 export function LocationListPage() {
   const { session } = useSession();
-  const companyId = session?.companyId;
+  const [searchParams] = useSearchParams();
+  const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const companyId = effectiveCompanyId;
+
+  const storageSession = getSession();
+  const effectiveSession = session ?? (storageSession && storageSession.expiresAt > Date.now() ? storageSession : null);
+  const isSuperAdmin = String(effectiveSession?.role ?? '').toUpperCase() === 'SUPERADMIN';
+  const urlCompanyId = searchParams.get('companyId');
+  const hasNoCompanyInUrl = !urlCompanyId || urlCompanyId.trim() === '';
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState<LocationResponseDto | null>(null);
@@ -106,6 +118,16 @@ export function LocationListPage() {
     },
   ];
 
+  // Show company picker when SUPERADMIN and no company selected (primary check + fallback for session timing)
+  if ((showCompanyPicker || (isSuperAdmin && hasNoCompanyInUrl && !companyId)) && isSuperAdmin) {
+    return (
+      <CompanyPicker
+        title="Select company for Locations"
+        onSelectCompany={setCompanyId}
+      />
+    );
+  }
+
   if (!companyId) {
     return (
       <div className="text-center py-12">
@@ -116,7 +138,15 @@ export function LocationListPage() {
 
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <h1 className="text-2xl font-semibold text-gray-900">Locations</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-2xl font-semibold text-gray-900">Locations</h1>
+        {session?.role === 'SUPERADMIN' && companyId && (
+          <Button variant="secondary" size="sm" onClick={clearCompanyId}>
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Change company
+          </Button>
+        )}
+      </div>
 
       <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <SearchInput

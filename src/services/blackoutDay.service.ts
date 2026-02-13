@@ -9,6 +9,7 @@ export const blackoutDayService = {
   // Get paginated list of blackout days
   getBlackoutDays: async (params?: {
     locationId?: number;
+    companyId?: number;
     startDate?: string;
     endDate?: string;
     appliesToCompany?: boolean;

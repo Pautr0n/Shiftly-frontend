@@ -14,22 +14,22 @@ interface ProtectedRouteProps {
 const routeRoles: Record<string, Role[]> = {
   '/': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
   '/companies': ['SUPERADMIN'],
-  '/locations': ['COMPANYADMIN', 'SHIFTMANAGER'],
-  '/employees': ['COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  '/employees/:id': ['COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  '/positions': ['COMPANYADMIN'],
-  '/users': ['COMPANYADMIN'],
+  '/locations': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
+  '/employees': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
+  '/employees/:id': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
+  '/positions': ['SUPERADMIN', 'COMPANYADMIN'],
+  '/users': ['SUPERADMIN', 'COMPANYADMIN'],
   '/shifts': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
   '/availability': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  '/shift-templates': ['COMPANYADMIN', 'SHIFTMANAGER'],
-  '/blackout-days': ['COMPANYADMIN', 'SHIFTMANAGER'],
-  '/special-opening-hours': ['COMPANYADMIN', 'SHIFTMANAGER'],
-  '/languages': ['COMPANYADMIN'],
+  '/shift-templates': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
+  '/blackout-days': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
+  '/special-opening-hours': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
+  '/languages': ['SUPERADMIN', 'COMPANYADMIN'],
   '/settings': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
 };
 
 export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactElement {
-  const { isAuthenticated, session } = useSession();
+  const { isAuthenticated, session, restoreSession } = useSession();
   const location = useLocation();
   const redirectTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -50,6 +50,16 @@ export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactEl
   const storageSession = getSession();
   const effectiveIsAuthenticated = isAuthenticated || (storageSession !== null && storageSession.expiresAt > Date.now());
   const effectiveSession = session || storageSession;
+
+  // Sync store from storage when we allowed access via storage session (so child pages see session in store)
+  useEffect(() => {
+    if (session === null) {
+      const stored = getSession();
+      if (stored !== null && stored.expiresAt > Date.now()) {
+        restoreSession();
+      }
+    }
+  }, [session, restoreSession]);
 
   // Check if user has wrong role
   // Only check if user is authenticated, route has role restrictions, and user's role is not allowed

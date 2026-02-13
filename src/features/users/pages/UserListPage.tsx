@@ -15,6 +15,7 @@ import { SearchInput } from '../../../components/ui/SearchInput';
 import { ActionButton } from '../../../components/ui/ActionButton';
 import { UserForm } from '../components/UserForm';
 import { userService } from '../../../services/user.service';
+import { companyService } from '../../../services/company.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { UserResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '../../../utils/constants';
@@ -44,10 +45,17 @@ export function UserListPage() {
   const [page, setPage] = useState(0);
   const [size] = useState(20);
   const [search, setSearch] = useState('');
+  const [filterCompanyId, setFilterCompanyId] = useState<number | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<UserResponseDto | null>(null);
   const [resettingPasswordUser, setResettingPasswordUser] = useState<UserResponseDto | null>(null);
+
+  const { data: companies } = useQuery({
+    queryKey: ['companies', 'active'],
+    queryFn: () => companyService.getCompanies({ isActive: true, size: 500 }),
+    enabled: session?.role === 'SUPERADMIN',
+  });
 
   const {
     register: registerPassword,
@@ -58,13 +66,16 @@ export function UserListPage() {
     resolver: zodResolver(resetPasswordSchema),
   });
 
+  const effectiveCompanyFilter =
+    session?.role === 'SUPERADMIN' ? filterCompanyId : companyId || undefined;
+
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['users', page, size, search, companyId],
+    queryKey: ['users', page, size, search, effectiveCompanyFilter],
     queryFn: () =>
       userService.getUsers({
         page,
         size,
-        companyId: session?.role === 'SUPERADMIN' ? undefined : companyId || undefined,
+        companyId: effectiveCompanyFilter,
         username: search || undefined,
       }),
   });
@@ -239,7 +250,25 @@ export function UserListPage() {
     <div className={LAYOUT_SPACING.sectionGap}>
       <h1 className="text-2xl font-bold text-gray-900">Users</h1>
 
-      <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+      <div className={`flex flex-wrap items-center gap-2 ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+        {session?.role === 'SUPERADMIN' && (
+          <select
+            value={filterCompanyId ?? ''}
+            onChange={(e) => {
+              const v = e.target.value;
+              setFilterCompanyId(v === '' ? undefined : Number(v));
+              setPage(0);
+            }}
+            className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          >
+            <option value="">All companies</option>
+            {companies?.content?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        )}
         <SearchInput
           value={search}
           onChange={setSearch}
