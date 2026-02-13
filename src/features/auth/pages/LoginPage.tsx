@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
 import { Input } from '../../../components/ui/Input';
@@ -12,6 +12,7 @@ export function LoginPage(): React.ReactElement {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [validationError, setValidationError] = useState('');
+  const isClearingPasswordRef = useRef(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -20,6 +21,11 @@ export function LoginPage(): React.ReactElement {
   }, [isAuthenticated, navigate]);
 
   useEffect(() => {
+    // Don't clear errors if we're programmatically clearing the password after login failure
+    if (isClearingPasswordRef.current) {
+      isClearingPasswordRef.current = false;
+      return;
+    }
     setValidationError('');
     clearError();
   }, [username, password, clearError]);
@@ -48,6 +54,10 @@ export function LoginPage(): React.ReactElement {
     try {
       await login(username.trim(), password, rememberMe);
     } catch (err) {
+      // Clear password field on login failure (security best practice)
+      // Use ref to prevent useEffect from clearing the error message
+      isClearingPasswordRef.current = true;
+      setPassword('');
       // Error displayed via error state
     }
   };
