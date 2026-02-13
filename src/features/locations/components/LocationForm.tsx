@@ -43,7 +43,7 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LocationFormData>({
     resolver: zodResolver(locationSchema),
     defaultValues: location

@@ -46,7 +46,7 @@ export function LoginPage(): React.ReactElement {
     }
 
     try {
-      await login(username.trim(), password);
+      await login(username.trim(), password, rememberMe);
     } catch (err) {
       // Error displayed via error state
     }

@@ -11,7 +11,7 @@ export interface UseSessionReturn {
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
-  login: (username: string, password: string) => Promise<void>;
+  login: (username: string, password: string, rememberMe?: boolean) => Promise<void>;
   logout: () => void;
   restoreSession: () => void;
   clearError: () => void;

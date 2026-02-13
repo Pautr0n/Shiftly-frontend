@@ -13,10 +13,10 @@ interface SessionStore {
   error: string | null;
 
   // Actions
-  login(username: string, password: string): Promise<void>;
+  login(username: string, password: string, rememberMe?: boolean): Promise<void>;
   logout(): void;
   restoreSession(): void;
-  setSession(session: UserSession): void;
+  setSession(session: UserSession, rememberMe?: boolean): void;
   clearError(): void;
 }
 
@@ -34,7 +34,7 @@ export const useSessionStore = create<SessionStore>((set) => ({
   // ========================================================================
   // login()
   // ========================================================================
-  login: async (username: string, password: string): Promise<void> => {
+  login: async (username: string, password: string, rememberMe: boolean = true): Promise<void> => {
     set({ isLoading: true, error: null });
 
     try {
@@ -45,8 +45,8 @@ export const useSessionStore = create<SessionStore>((set) => ({
 
       const tokenResponse = response.data;
 
-      // Save tokens to localStorage
-      saveTokens(tokenResponse);
+      // Save tokens with rememberMe preference
+      saveTokens(tokenResponse, rememberMe);
 
       // Update store
       const session: UserSession = {
@@ -126,7 +126,7 @@ export const useSessionStore = create<SessionStore>((set) => ({
   // setSession()
   // Manually update session (for programmatic updates)
   // ========================================================================
-  setSession: (session: UserSession): void => {
+  setSession: (session: UserSession, rememberMe: boolean = true): void => {
     saveTokens({
       accessToken: session.accessToken,
       refreshToken: session.refreshToken,
@@ -134,7 +134,7 @@ export const useSessionStore = create<SessionStore>((set) => ({
       username: session.username,
       role: session.role,
       companyId: session.companyId,
-    });
+    }, rememberMe);
 
     set({
       session,

@@ -56,7 +56,7 @@ const TOKEN_KEY = 'shifterizator_access_token';
 const REFRESH_TOKEN_KEY = 'shifterizator_refresh_token';
 const SESSION_KEY = 'shifterizator_session';
 
-export function saveTokens(response: TokenResponse): void {
+export function saveTokens(response: TokenResponse, rememberMe: boolean = true): void {
   const expiresAt = Date.now() + 15 * 60 * 1000; // 15 minutes
   const session: UserSession = {
     userId: response.userId,
@@ -68,28 +68,54 @@ export function saveTokens(response: TokenResponse): void {
     expiresAt,
   };
 
-  localStorage.setItem(TOKEN_KEY, response.accessToken);
-  localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  const storage = rememberMe ? localStorage : sessionStorage;
+
+  // Save to selected storage
+  storage.setItem(TOKEN_KEY, response.accessToken);
+  storage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+  storage.setItem(SESSION_KEY, JSON.stringify(session));
+
+  // Clear the other storage type to avoid conflicts
+  if (rememberMe) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(SESSION_KEY);
+  }
 }
 
 export function getAccessToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
+  return localStorage.getItem(REFRESH_TOKEN_KEY) || sessionStorage.getItem(REFRESH_TOKEN_KEY);
 }
 
 export function getSession(): UserSession | null {
-  const session = localStorage.getItem(SESSION_KEY);
+  const session = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
   return session ? JSON.parse(session) : null;
+}
+
+/**
+ * Determines which storage type was used for the current session
+ * @returns true if localStorage (rememberMe), false if sessionStorage
+ */
+function getStoragePreference(): boolean {
+  // Check which storage has the session key
+  return localStorage.getItem(SESSION_KEY) !== null;
 }
 
 export function clearTokens(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
   localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
 }
 
 // ============================================================================
@@ -154,7 +180,9 @@ api.interceptors.response.use(
         );
 
         const { accessToken } = response.data;
-        saveTokens(response.data);
+        // Preserve rememberMe preference from existing session
+        const rememberMe = getStoragePreference();
+        saveTokens(response.data, rememberMe);
         api.defaults.headers.Authorization = `Bearer ${accessToken}`;
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
 
