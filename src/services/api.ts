@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios';
+import toast from 'react-hot-toast';
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -157,7 +158,11 @@ api.interceptors.request.use(
         clearTokens();
         // Only redirect if not already on login page
         if (window.location.pathname !== '/auth/login') {
-          window.location.href = '/auth/login';
+          toast.error('Your session has expired. Please log in again.');
+          // Small delay to ensure toast is visible before redirect
+          setTimeout(() => {
+            window.location.href = '/auth/login';
+          }, 500);
         }
         return Promise.reject(new Error('Session expired or invalid'));
       }
@@ -207,7 +212,11 @@ api.interceptors.response.use(
         const refreshToken = getRefreshToken();
         if (!refreshToken) {
           clearTokens();
-          window.location.href = '/auth/login';
+          toast.error('Your session has expired. Please log in again.');
+          // Small delay to ensure toast is visible before redirect
+          setTimeout(() => {
+            window.location.href = '/auth/login';
+          }, 500);
           return Promise.reject(createApiError(error));
         }
 
@@ -231,7 +240,11 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         clearTokens();
-        window.location.href = '/auth/login';
+        toast.error('Your session has expired. Please log in again.');
+        // Small delay to ensure toast is visible before redirect
+        setTimeout(() => {
+          window.location.href = '/auth/login';
+        }, 500);
         isRefreshing = false;
         failedQueue = [];
         return Promise.reject(createApiError(refreshError as AxiosError));
