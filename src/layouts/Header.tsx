@@ -45,7 +45,7 @@ export default function Header({ onMenuClick }: HeaderProps) {
 
         <button
           onClick={logout}
-          className="text-sm text-gray-600 hover:text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors hover-lift"
+          className="text-sm text-[#FFFFFF] bg-[#DC2626] hover:bg-red-700 px-4 py-2 rounded-lg transition-colors hover-lift"
         >
           Logout
         </button>
