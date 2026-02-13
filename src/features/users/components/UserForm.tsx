@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
+import { PasswordInput } from '../../../components/ui/PasswordInput';
 import { Select } from '../../../components/ui/Select';
 import { userService } from '../../../services/user.service';
 import { companyService } from '../../../services/company.service';
@@ -11,16 +12,49 @@ import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
 import type { UserResponseDto, UserRequestDto, Role } from '../../../types/api.types';
 
-const userSchema = z.object({
+const createUserSchema = z.object({
   username: z.string().min(1, 'Username is required'),
   email: z.string().email('Invalid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  confirmPassword: z.string().min(1, 'Please confirm your password'),
   phone: z.string().optional(),
   role: z.enum(['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE']),
   companyId: z.number().optional(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ['confirmPassword'],
 });
 
-type UserFormData = z.infer<typeof userSchema>;
+const updateUserSchema = z.object({
+  username: z.string().min(1, 'Username is required'),
+  email: z.string().email('Invalid email'),
+  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
+  confirmPassword: z.string().optional(),
+  phone: z.string().optional(),
+  role: z.enum(['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE']),
+  companyId: z.number().optional(),
+}).superRefine((data, ctx) => {
+  // If password is provided, confirmPassword must be provided and match
+  if (data.password && data.password.length > 0) {
+    if (!data.confirmPassword || data.confirmPassword.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Please confirm your password',
+        path: ['confirmPassword'],
+      });
+    } else if (data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Passwords don't match",
+        path: ['confirmPassword'],
+      });
+    }
+  }
+});
+
+type CreateUserFormData = z.infer<typeof createUserSchema>;
+type UpdateUserFormData = z.infer<typeof updateUserSchema>;
+type UserFormData = CreateUserFormData | UpdateUserFormData;
 
 interface UserFormProps {
   user?: UserResponseDto;
@@ -46,12 +80,13 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
     formState: { errors, isSubmitting },
     watch,
   } = useForm<UserFormData>({
-    resolver: zodResolver(userSchema),
+    resolver: zodResolver(user ? updateUserSchema : createUserSchema),
     defaultValues: user
       ? {
           username: user.username,
           email: user.email,
           password: '', // Don't pre-fill password
+          confirmPassword: '',
           phone: user.phone || '',
           role: user.role,
           companyId: user.companyId || undefined,
@@ -60,6 +95,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
           username: '',
           email: '',
           password: '',
+          confirmPassword: '',
           phone: '',
           role: 'EMPLOYEE',
           companyId: userCompanyId || undefined,
@@ -165,11 +201,16 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         />
       </div>
 
-      <Input
+      <PasswordInput
         label={user ? 'New Password (leave empty to keep current)' : 'Password *'}
-        type="password"
         {...register('password')}
         error={errors.password?.message}
+      />
+
+      <PasswordInput
+        label={user ? 'Confirm New Password' : 'Confirm Password *'}
+        {...register('confirmPassword')}
+        error={errors.confirmPassword?.message}
       />
 
       <Input
