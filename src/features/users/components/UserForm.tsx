@@ -12,10 +12,21 @@ import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
 import type { UserResponseDto, UserRequestDto, Role } from '../../../types/api.types';
 
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$/;
+const passwordMessage =
+  'Password must be 8–20 characters and include lowercase, uppercase, number and special character';
+
 const createUserSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
-  email: z.string().email('Invalid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  username: z
+    .string()
+    .min(4, 'Username must be at least 4 characters')
+    .max(15, 'Username must be at most 15 characters'),
+  email: z.string().min(1, 'Email is required').email('Invalid email'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(20, 'Password must be at most 20 characters')
+    .regex(passwordRegex, passwordMessage),
   confirmPassword: z.string().min(1, 'Please confirm your password'),
   phone: z.string().optional(),
   role: z.enum(['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE']),
@@ -26,9 +37,19 @@ const createUserSchema = z.object({
 });
 
 const updateUserSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
-  email: z.string().email('Invalid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters').optional().or(z.literal('')),
+  username: z
+    .string()
+    .min(4, 'Username must be at least 4 characters')
+    .max(15, 'Username must be at most 15 characters'),
+  email: z.string().min(1, 'Email is required').email('Invalid email'),
+  password: z.union([
+    z.literal(''),
+    z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .max(20, 'Password must be at most 20 characters')
+      .regex(passwordRegex, passwordMessage),
+  ]),
   confirmPassword: z.string().optional(),
   phone: z.string().optional(),
   role: z.enum(['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE']),
@@ -108,6 +129,14 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
   const rolesRequiringCompany: Role[] = ['COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'];
   const requiresCompany = rolesRequiringCompany.includes(selectedRole as Role);
 
+  const getErrorMessage = (error: any): string => {
+    const data = error?.response?.data;
+    if (data?.message) return data.message;
+    if (Array.isArray(data?.message)) return data.message.join('. ');
+    if (typeof data === 'string') return data;
+    return 'Failed to create user';
+  };
+
   const createMutation = useMutation({
     mutationFn: (data: UserRequestDto) => userService.createUser(data),
     onSuccess: () => {
@@ -116,7 +145,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
       onSuccess();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create user');
+      toast.error(getErrorMessage(error));
     },
   });
 
@@ -129,7 +158,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
       onSuccess();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update user');
+      toast.error(getErrorMessage(error));
     },
   });
 
@@ -206,6 +235,11 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         {...register('password')}
         error={errors.password?.message}
       />
+      {!user && (
+        <p className="text-sm text-gray-500 -mt-2">
+          8–20 characters; include lowercase, uppercase, number and special character.
+        </p>
+      )}
 
       <PasswordInput
         label={user ? 'Confirm New Password' : 'Confirm Password *'}
