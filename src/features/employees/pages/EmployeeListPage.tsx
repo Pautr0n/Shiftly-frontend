@@ -79,6 +79,16 @@ export function EmployeeListPage() {
       ),
     },
     {
+      key: 'linkedUser',
+      header: 'Linked user',
+      render: (employee: EmployeeResponseDto) =>
+        employee.linkedUsername != null && employee.linkedUsername !== '' ? (
+          <span className="text-gray-900">{employee.linkedUsername}</span>
+        ) : (
+          <span className="text-gray-400">No user</span>
+        ),
+    },
+    {
       key: 'position',
       header: 'Position',
       render: (employee: EmployeeResponseDto) => (
@@ -183,6 +193,7 @@ export function EmployeeListPage() {
         onClose={handleModalClose}
         title={editingEmployee ? 'Edit Employee' : 'Create Employee'}
         size="lg"
+        closeOnBackdropClick={false}
       >
         <EmployeeForm
           employee={editingEmployee || undefined}

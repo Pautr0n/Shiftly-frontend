@@ -188,6 +188,7 @@ export function AvailabilityListPage() {
         onClose={handleModalClose}
         title={editingAvailability ? 'Edit Availability' : 'Create Availability'}
         size="md"
+        closeOnBackdropClick={false}
       >
         <AvailabilityForm
           availability={editingAvailability || undefined}

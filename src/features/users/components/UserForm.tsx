@@ -141,6 +141,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
     mutationFn: (data: UserRequestDto) => userService.createUser(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['assignableUsers'] });
       toast.success('User created successfully');
       onSuccess();
     },
@@ -154,6 +155,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
       userService.updateUser(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['assignableUsers'] });
       toast.success('User updated successfully');
       onSuccess();
     },

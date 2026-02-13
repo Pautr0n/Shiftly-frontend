@@ -11,6 +11,7 @@ interface ModalProps {
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showCloseButton?: boolean;
+  closeOnBackdropClick?: boolean;
 }
 
 export function Modal({
@@ -21,6 +22,7 @@ export function Modal({
   footer,
   size = 'md',
   showCloseButton = true,
+  closeOnBackdropClick = true,
 }: ModalProps) {
   useEffect(() => {
     if (isOpen) {
@@ -57,7 +59,7 @@ export function Modal({
   const modalContent = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
+      onClick={closeOnBackdropClick ? onClose : undefined}
     >
       <div
         className={cn(

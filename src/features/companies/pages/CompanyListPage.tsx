@@ -199,6 +199,7 @@ export function CompanyListPage() {
         onClose={handleModalClose}
         title={editingCompany ? 'Edit Company' : 'Create Company'}
         size="lg"
+        closeOnBackdropClick={false}
       >
         <CompanyForm
           company={editingCompany || undefined}

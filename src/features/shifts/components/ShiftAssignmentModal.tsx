@@ -120,6 +120,7 @@ export function ShiftAssignmentModal({
       onClose={onClose}
       title={`Assign Employees - ${formatDate(shift.date)}`}
       size="lg"
+      closeOnBackdropClick={false}
     >
       <div className="space-y-4">
         {/* Shift Info */}

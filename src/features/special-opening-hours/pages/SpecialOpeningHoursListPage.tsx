@@ -193,6 +193,7 @@ export function SpecialOpeningHoursListPage() {
             : 'Create Special Opening Hours'
         }
         size="md"
+        closeOnBackdropClick={false}
       >
         <SpecialOpeningHoursForm
           specialOpeningHours={editingSpecialHours || undefined}

@@ -73,3 +73,21 @@ p, .text-content {
   height: 100vh;
   overflow: hidden;
 }
+
+/* Centered toast notification - positions toast in the middle of screen */
+.toast-centered-middle {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+}
+
+/* Target parent container for centered toast */
+div[class*="react-hot-toast"]:has(.toast-centered-middle) {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  position: fixed !important;
+}

@@ -157,6 +157,7 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
       isOpen={isOpen}
       onClose={handleClose}
       title={shift ? 'Edit Shift' : 'Create Shift'}
+      closeOnBackdropClick={false}
       size="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

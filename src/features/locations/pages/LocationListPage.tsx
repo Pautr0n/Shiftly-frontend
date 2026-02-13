@@ -154,6 +154,7 @@ export function LocationListPage() {
         onClose={handleModalClose}
         title={editingLocation ? 'Edit Location' : 'Create Location'}
         size="lg"
+        closeOnBackdropClick={false}
         footer={
           <>
             <Button type="button" variant="secondary" onClick={handleModalClose} disabled={isFormSubmitting}>

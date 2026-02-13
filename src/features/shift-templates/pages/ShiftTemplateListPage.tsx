@@ -243,6 +243,7 @@ export function ShiftTemplateListPage() {
         onClose={handleModalClose}
         title={editingTemplate ? 'Edit Shift Template' : 'Create Shift Template'}
         size="xl"
+        closeOnBackdropClick={false}
       >
         <ShiftTemplateForm
           shiftTemplate={editingTemplate || undefined}

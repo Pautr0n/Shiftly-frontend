@@ -157,6 +157,10 @@ export function EmployeeDetailsPage() {
               <label className="text-sm font-medium text-gray-500">Position</label>
               <Badge variant="info">{employee.position}</Badge>
             </div>
+            <div>
+              <label className="text-sm font-medium text-gray-500">Linked user</label>
+              <p className="text-gray-900">{employee.linkedUsername ?? 'No user linked'}</p>
+            </div>
             {employee.preferredDayOff && (
               <div>
                 <label className="text-sm font-medium text-gray-500">

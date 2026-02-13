@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { employeeService } from '../../../services/employee.service';
+import { userService } from '../../../services/user.service';
 import { positionService } from '../../../services/position.service';
 import { companyService } from '../../../services/company.service';
 import { locationService } from '../../../services/location.service';
@@ -24,6 +25,7 @@ const employeeSchema = z.object({
   locationIds: z.array(z.number()).optional(),
   languageIds: z.array(z.number()).optional(),
   preferredDayOff: z.string().optional(),
+  userId: z.number().nullable().optional(),
 });
 
 type EmployeeFormData = z.infer<typeof employeeSchema>;
@@ -76,11 +78,12 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
           surname: employee.surname,
           email: employee.email || '',
           phone: employee.phone || '',
-          positionId: 0, // Will need to map position name to ID - user must re-select
-          companyIds: [],
+          positionId: employee.positionId ?? 0,
+          companyIds: employee.companyIds ?? [],
           locationIds: [],
           languageIds: [],
           preferredDayOff: employee.preferredDayOff || '',
+          userId: employee.userId ?? null,
         }
       : {
           name: '',
@@ -92,10 +95,20 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
           locationIds: [],
           languageIds: [],
           preferredDayOff: '',
+          userId: null,
         },
   });
 
   const selectedCompanyIds = watch('companyIds');
+  const companyIdsForAssignable = selectedCompanyIds?.length ? selectedCompanyIds : (employee?.companyIds ?? []);
+  const { data: assignableUsers = [] } = useQuery({
+    queryKey: ['assignableUsers', companyIdsForAssignable],
+    queryFn: () => userService.getAssignableUsers(companyIdsForAssignable),
+    enabled: companyIdsForAssignable.length > 0,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+
   const selectedLocationIds = watch('locationIds') || [];
   const selectedLanguageIds = watch('languageIds') || [];
 
@@ -111,6 +124,15 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
     },
   });
 
+  const getUpdateErrorMessage = (error: any) => {
+    if (error?.message) return error.message;
+    const data = error?.response?.data;
+    const status = error?.response?.status;
+    if (data?.message) return data.message;
+    if (status === 409) return 'This user is already assigned to another employee.';
+    return 'Failed to update employee';
+  };
+
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<EmployeeRequestDto> }) =>
       employeeService.updateEmployee(id, data),
@@ -120,7 +142,7 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       onSuccess();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update employee');
+      toast.error(getUpdateErrorMessage(error));
     },
   });
 
@@ -135,6 +157,7 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       locationIds: data.locationIds || [],
       languageIds: data.languageIds || [],
       preferredDayOff: data.preferredDayOff || undefined,
+      userId: data.userId ?? undefined,
     };
 
     if (employee?.id) {
@@ -296,6 +319,18 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
         options={dayOptions}
         {...register('preferredDayOff')}
       />
+
+      {companyIdsForAssignable.length > 0 && (
+        <Select
+          label="Assign user"
+          value={watch('userId') != null ? String(watch('userId')) : ''}
+          onChange={(e) => setValue('userId', e.target.value === '' ? null : Number(e.target.value))}
+          options={[
+            { value: '', label: 'None' },
+            ...assignableUsers.map((u) => ({ value: String(u.id), label: u.username })),
+          ]}
+        />
+      )}
 
       <div className="flex justify-end gap-2 pt-4">
         <Button type="button" variant="secondary" onClick={onCancel}>

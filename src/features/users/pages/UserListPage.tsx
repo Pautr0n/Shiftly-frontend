@@ -273,6 +273,7 @@ export function UserListPage() {
         onClose={handleModalClose}
         title={editingUser ? 'Edit User' : 'Create User'}
         size="lg"
+        closeOnBackdropClick={false}
       >
         <UserForm
           user={editingUser || undefined}
@@ -287,6 +288,7 @@ export function UserListPage() {
         onClose={handlePasswordModalClose}
         title={`Reset Password for ${resettingPasswordUser?.username || ''}`}
         size="md"
+        closeOnBackdropClick={false}
       >
         <form onSubmit={handlePasswordSubmit(onPasswordResetSubmit)} className="space-y-4">
           <Input

@@ -157,6 +157,7 @@ export function PositionListPage() {
           setPositionName('');
         }}
         title={editingPosition ? 'Edit Position' : 'Create Position'}
+        closeOnBackdropClick={false}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input

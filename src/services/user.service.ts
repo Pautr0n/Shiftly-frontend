@@ -3,9 +3,23 @@ import type {
   UserResponseDto,
   UserRequestDto,
   PaginatedResponse,
+  AssignableUserDto,
 } from '../types/api.types';
 
 export const userService = {
+  // Get users that can be assigned to an employee (same company). For dropdown when creating/editing employee.
+  getAssignableUsers: async (
+    companyIds: number[]
+  ): Promise<AssignableUserDto[]> => {
+    if (!companyIds.length) return [];
+    const params = new URLSearchParams();
+    companyIds.forEach((id) => params.append('companyIds', String(id)));
+    const response = await api.get<AssignableUserDto[]>(
+      `/users/assignable?${params.toString()}`
+    );
+    return response.data;
+  },
+
   // Get paginated list of users
   getUsers: async (params?: {
     companyId?: number;

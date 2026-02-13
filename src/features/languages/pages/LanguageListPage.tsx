@@ -146,6 +146,7 @@ export function LanguageListPage() {
         onClose={handleModalClose}
         title={editingLanguage ? 'Edit Language' : 'Create Language'}
         size="md"
+        closeOnBackdropClick={false}
       >
         <LanguageForm
           language={editingLanguage || undefined}

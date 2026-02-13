@@ -178,6 +178,7 @@ export function BlackoutDayListPage() {
         onClose={handleModalClose}
         title={editingBlackoutDay ? 'Edit Blackout Day' : 'Create Blackout Day'}
         size="md"
+        closeOnBackdropClick={false}
       >
         <BlackoutDayForm
           blackoutDay={editingBlackoutDay || undefined}

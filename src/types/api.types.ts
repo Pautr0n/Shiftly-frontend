@@ -67,7 +67,9 @@ export interface EmployeeResponseDto {
   surname: string;
   email?: string;
   phone?: string;
+  positionId?: number | null;
   position: string;
+  companyIds: number[];
   companies: string[];
   locations: string[];
   languages: string[];
@@ -75,6 +77,8 @@ export interface EmployeeResponseDto {
   preferredShiftTemplateIds: number[];
   createdAt: string;
   updatedAt: string;
+  userId?: number | null;
+  linkedUsername?: string | null;
 }
 
 export interface EmployeeRequestDto {
@@ -87,6 +91,12 @@ export interface EmployeeRequestDto {
   locationIds: number[];
   languageIds: number[];
   preferredDayOff?: string;
+  userId?: number | null;
+}
+
+export interface AssignableUserDto {
+  id: number;
+  username: string;
 }
 
 // User types
