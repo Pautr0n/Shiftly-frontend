@@ -26,9 +26,12 @@ export function LoginPage(): React.ReactElement {
       isClearingPasswordRef.current = false;
       return;
     }
+    // Only clear validation errors when user types, not API errors
+    // API errors should persist until user attempts login again or manually clears
     setValidationError('');
-    clearError();
-  }, [username, password, clearError]);
+    // Don't clear API errors immediately - let them persist so user can read them
+    // They will be cleared when user submits the form again
+  }, [username, password]);
 
   const validateForm = (): boolean => {
     if (!username.trim()) {

@@ -109,6 +109,28 @@ function getStoragePreference(): boolean {
   return localStorage.getItem(SESSION_KEY) !== null;
 }
 
+/**
+ * Validates if the current session and tokens are valid
+ * @returns true if session exists, tokens exist, and session hasn't expired
+ */
+export function isSessionValid(): boolean {
+  const session = getSession();
+  const accessToken = getAccessToken();
+  const refreshToken = getRefreshToken();
+
+  // Check if tokens exist
+  if (!accessToken || !refreshToken || !session) {
+    return false;
+  }
+
+  // Check if session has expired
+  if (session.expiresAt <= Date.now()) {
+    return false;
+  }
+
+  return true;
+}
+
 export function clearTokens(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
@@ -124,6 +146,23 @@ export function clearTokens(): void {
 
 api.interceptors.request.use(
   (config) => {
+    // Exclude authentication endpoints from session validation
+    // These endpoints don't require a valid session
+    const isAuthEndpoint = config.url?.includes('/auth/login') || config.url?.includes('/auth/refresh');
+    
+    if (!isAuthEndpoint) {
+      // Check if session is valid before making authenticated request
+      if (!isSessionValid()) {
+        // Session invalid - clear tokens and redirect to login
+        clearTokens();
+        // Only redirect if not already on login page
+        if (window.location.pathname !== '/auth/login') {
+          window.location.href = '/auth/login';
+        }
+        return Promise.reject(new Error('Session expired or invalid'));
+      }
+    }
+
     const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

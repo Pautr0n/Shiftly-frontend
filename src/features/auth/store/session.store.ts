@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { api, saveTokens, getSession, clearTokens } from '../../../services/api';
+import { api, saveTokens, getSession, clearTokens, getAccessToken, getRefreshToken } from '../../../services/api';
 import type { TokenResponse, UserSession } from '../../../services/api';
 // ============================================================================
 // STORE STATE & ACTIONS
@@ -91,35 +91,43 @@ export const useSessionStore = create<SessionStore>((set) => ({
 
   // ========================================================================
   // restoreSession()
-  // Restore session from localStorage on app initialization
+  // Restore session from storage on app initialization
+  // Validates that tokens exist and session hasn't expired
   // ========================================================================
   restoreSession: (): void => {
     const session = getSession();
+    const accessToken = getAccessToken();
+    const refreshToken = getRefreshToken();
 
-    if (session) {
-      // Check if session has expired
-      if (session.expiresAt > Date.now()) {
-        set({
-          session,
-          isAuthenticated: true,
-          error: null,
-        });
-      } else {
-        // Session expired, clear it
-        clearTokens();
-        set({
-          session: null,
-          isAuthenticated: false,
-          error: null,
-        });
-      }
-    } else {
+    // Check if tokens exist - if not, clear session state
+    if (!accessToken || !refreshToken || !session) {
+      clearTokens();
       set({
         session: null,
         isAuthenticated: false,
         error: null,
       });
+      return;
     }
+
+    // Check if session has expired
+    if (session.expiresAt <= Date.now()) {
+      // Session expired, clear it
+      clearTokens();
+      set({
+        session: null,
+        isAuthenticated: false,
+        error: null,
+      });
+      return;
+    }
+
+    // Session is valid
+    set({
+      session,
+      isAuthenticated: true,
+      error: null,
+    });
   },
 
   // ========================================================================
