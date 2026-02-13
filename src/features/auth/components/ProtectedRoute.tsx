@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
+import { getSession } from '../../../services/api';
 import type { Role } from '../../../types/api.types';
 import { Modal } from '../../../components/ui/Modal';
 import { Button } from '../../../components/ui/Button';
@@ -30,9 +31,7 @@ const routeRoles: Record<string, Role[]> = {
 export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactElement {
   const { isAuthenticated, session } = useSession();
   const location = useLocation();
-  const hasShownModal = useRef<string | null>(null);
   const redirectTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const [showModal, setShowModal] = useState(false);
 
   // Get allowed roles for current route
   const currentPath = location.pathname;
@@ -46,9 +45,23 @@ export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactEl
   });
   const allowedRoles = routeKey ? routeRoles[routeKey] : undefined;
 
+  // Fallback: Check storage directly if store says not authenticated but storage has session
+  // This handles race conditions where store hasn't initialized yet
+  const storageSession = getSession();
+  const effectiveIsAuthenticated = isAuthenticated || (storageSession !== null && storageSession.expiresAt > Date.now());
+  const effectiveSession = session || storageSession;
+
   // Check if user has wrong role
-  const hasWrongRole = session && allowedRoles && !allowedRoles.includes(session.role);
-  const shouldBlock = !isAuthenticated || hasWrongRole;
+  // Only check if user is authenticated, route has role restrictions, and user's role is not allowed
+  const hasWrongRole = 
+    effectiveIsAuthenticated && 
+    effectiveSession !== null && 
+    allowedRoles !== undefined && 
+    allowedRoles.length > 0 && 
+    !allowedRoles.includes(effectiveSession.role);
+  
+  // Only show modal for wrong role (not for unauthenticated users)
+  const shouldShowModal = hasWrongRole;
 
   // Stable redirect handler
   const handleRedirect = useCallback((path: string) => {
@@ -61,54 +74,58 @@ export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactEl
     window.location.href = path;
   }, []);
 
-  // Initialize modal state immediately if should block
-  useEffect(() => {
-    if (shouldBlock && hasShownModal.current !== currentPath) {
-      hasShownModal.current = currentPath;
-      setShowModal(true);
-    }
-  }, [shouldBlock, currentPath]);
-
-  // Set up auto-redirect timer when modal is shown
-  useEffect(() => {
-    if (showModal && shouldBlock) {
-      // Clear any existing timer
-      if (redirectTimerRef.current) {
-        clearTimeout(redirectTimerRef.current);
-      }
-
-      // Auto-close modal and redirect after delay
-      const redirectPath = !isAuthenticated ? '/auth/login' : '/';
-      redirectTimerRef.current = setTimeout(() => {
-        handleRedirect(redirectPath);
-      }, 3000); // 3 seconds to read the message
-
-      // Cleanup on unmount
-      return () => {
-        if (redirectTimerRef.current) {
-          clearTimeout(redirectTimerRef.current);
-          redirectTimerRef.current = null;
-        }
-      };
-    }
-  }, [showModal, shouldBlock, isAuthenticated, handleRedirect]);
-
   const handleModalClose = useCallback(() => {
-    const redirectPath = !isAuthenticated ? '/auth/login' : '/';
     // Clear auto-redirect timer
     if (redirectTimerRef.current) {
       clearTimeout(redirectTimerRef.current);
       redirectTimerRef.current = null;
     }
-    handleRedirect(redirectPath);
-  }, [isAuthenticated, handleRedirect]);
+    // Redirect to dashboard for wrong role
+    handleRedirect('/');
+  }, [handleRedirect]);
 
-  // Block access if should block
-  if (shouldBlock) {
+  // Set up auto-redirect timer when modal should be shown
+  // Also cleanup timer when access is granted
+  useEffect(() => {
+    if (shouldShowModal) {
+      // Clear any existing timer
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+
+      // Auto-close modal and redirect after delay (redirect to dashboard for wrong role)
+      redirectTimerRef.current = setTimeout(() => {
+        handleRedirect('/');
+      }, 3000); // 3 seconds to read the message
+    } else {
+      // Cleanup timer when access is granted
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+        redirectTimerRef.current = null;
+      }
+    }
+
+    // Cleanup on unmount
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+        redirectTimerRef.current = null;
+      }
+    };
+  }, [shouldShowModal, handleRedirect]);
+
+  // If not authenticated (check both store and storage), redirect silently to login (no modal)
+  if (!effectiveIsAuthenticated) {
+    return <Navigate to="/auth/login" replace />;
+  }
+
+  // If user has wrong role, show modal
+  if (shouldShowModal) {
+    // Use shouldShowModal directly for isOpen to ensure modal shows immediately
     return (
       <>
         <Modal
-          isOpen={showModal}
+          isOpen={shouldShowModal}
           onClose={handleModalClose}
           title="Access Denied"
           showCloseButton={true}
@@ -127,16 +144,6 @@ export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactEl
         </Modal>
       </>
     );
-  }
-
-  // Reset modal state when access is granted
-  if (!shouldBlock && showModal) {
-    setShowModal(false);
-    if (redirectTimerRef.current) {
-      clearTimeout(redirectTimerRef.current);
-      redirectTimerRef.current = null;
-    }
-    hasShownModal.current = null;
   }
 
   return <>{children}</>;
