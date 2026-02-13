@@ -25,41 +25,41 @@ export function Table<T extends { id?: number }>({
 }: TableProps<T>) {
   if (data.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white p-8 text-center shadow-md">
-        <p className="text-gray-500">{emptyMessage}</p>
+      <div className="rounded-lg border border-gray-200 bg-white p-8 text-center shadow-[0_2px_8px_rgba(0,0,0,0.1)]">
+        <p className="text-base text-gray-500">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className={cn('overflow-x-auto rounded-xl border border-gray-200 shadow-md', className)}>
-      <table className="min-w-full divide-y divide-gray-200">
+    <div className={cn('overflow-x-auto rounded-lg border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)]', className)}>
+      <table className="min-w-full">
         <thead className="bg-gray-50">
           <tr>
             {columns.map((column) => (
               <th
                 key={String(column.key)}
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500"
+                className="px-6 py-4 text-left text-sm font-medium text-gray-700"
               >
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-200 bg-white">
+        <tbody className="bg-white divide-y divide-gray-200">
           {data.map((item, index) => (
             <tr
               key={item.id || index}
               onClick={() => onRowClick?.(item)}
               className={cn(
-                'transition-colors',
-                onRowClick && 'cursor-pointer hover:bg-gray-50'
+                'transition-colors hover:bg-[#F9FAFB]',
+                onRowClick && 'cursor-pointer'
               )}
             >
               {columns.map((column) => (
                 <td
                   key={String(column.key)}
-                  className="whitespace-nowrap px-6 py-4 text-sm text-gray-900"
+                  className="px-6 py-4 text-base text-gray-900"
                 >
                   {column.render
                     ? column.render(item)

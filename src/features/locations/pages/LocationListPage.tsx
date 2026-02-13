@@ -20,6 +20,7 @@ export function LocationListPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState<LocationResponseDto | null>(null);
   const [search, setSearch] = useState('');
+  const [isFormSubmitting, setIsFormSubmitting] = useState(false);
 
   const { data: locations, isLoading, refetch } = useQuery({
     queryKey: ['locations', companyId],
@@ -115,7 +116,7 @@ export function LocationListPage() {
 
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <h1 className="text-2xl font-bold text-gray-900">Locations</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Locations</h1>
 
       <div className={`flex items-center ${LAYOUT_SPACING.toolbarGap} ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <SearchInput
@@ -141,7 +142,7 @@ export function LocationListPage() {
           />
 
           {filteredLocations.length > 0 && (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 mt-4">
               Showing {filteredLocations.length} location{filteredLocations.length !== 1 ? 's' : ''}
             </p>
           )}
@@ -153,11 +154,26 @@ export function LocationListPage() {
         onClose={handleModalClose}
         title={editingLocation ? 'Edit Location' : 'Create Location'}
         size="lg"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={handleModalClose} disabled={isFormSubmitting}>
+              Cancel
+            </Button>
+            <Button 
+              type="submit" 
+              form="location-form"
+              isLoading={isFormSubmitting}
+            >
+              {editingLocation ? 'Update' : 'Create'}
+            </Button>
+          </>
+        }
       >
         <LocationForm
           location={editingLocation || undefined}
           onSuccess={handleModalClose}
           onCancel={handleModalClose}
+          onSubmittingChange={setIsFormSubmitting}
         />
       </Modal>
     </div>

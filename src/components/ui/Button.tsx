@@ -21,23 +21,23 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none';
+      'inline-flex items-center justify-center font-medium transition-all duration-200 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none hover-lift';
 
     const variants = {
       primary:
-        'bg-[#0D6EFD] text-white hover:bg-[#0D6EFD]/90 focus-visible:ring-[#0D6EFD] rounded-full shadow-md hover:shadow-lg',
+        'bg-[#0D6EFD] text-white hover:bg-[#0D6EFD]/90 focus-visible:ring-[#0D6EFD] shadow-[0_2px_8px_rgba(0,0,0,0.1)]',
       secondary:
-        'bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 focus-visible:ring-gray-400 rounded-lg',
+        'bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 focus-visible:ring-gray-400',
       danger:
-        'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 rounded-lg shadow-md hover:shadow-lg',
+        'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 shadow-[0_2px_8px_rgba(0,0,0,0.1)]',
       ghost:
-        'hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400 rounded-lg',
+        'hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400',
     };
 
     const sizes = {
-      sm: 'h-8 px-3 text-sm',
-      md: 'h-10 px-4 py-2',
-      lg: 'h-12 px-6 text-lg',
+      sm: 'h-8 px-4 text-sm',      // 8px grid: 32px height, 16px horizontal padding
+      md: 'py-3 px-6 text-base',   // 8px grid: 12px vertical (py-3), 24px horizontal (px-6)
+      lg: 'h-12 px-8 text-lg',     // 8px grid: 48px height, 32px horizontal padding
     };
 
     return (

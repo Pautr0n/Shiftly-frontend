@@ -1,4 +1,4 @@
-/* Reset and base styles - Tailwind handles most of this */
+/* Reset and base styles - 8px grid system */
 * {
   margin: 0;
   box-sizing: border-box;
@@ -6,7 +6,9 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', 'Roboto', sans-serif;
+  font-family: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -14,4 +16,25 @@ body {
 #root {
   width: 100vw;
   height: 100vh;
+}
+
+/* Global rounded corners - 8px */
+.rounded-component {
+  border-radius: 8px;
+}
+
+/* Hover states - subtle scale and opacity */
+.hover-lift {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.hover-lift:hover {
+  transform: scale(1.02);
+  opacity: 0.9;
+}
+
+/* Focus outlines - 2px */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }

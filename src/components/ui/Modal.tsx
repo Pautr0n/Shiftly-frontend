@@ -8,6 +8,7 @@ interface ModalProps {
   onClose: () => void;
   title?: string;
   children: ReactNode;
+  footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showCloseButton?: boolean;
 }
@@ -17,6 +18,7 @@ export function Modal({
   onClose,
   title,
   children,
+  footer,
   size = 'md',
   showCloseButton = true,
 }: ModalProps) {
@@ -59,27 +61,41 @@ export function Modal({
     >
       <div
         className={cn(
-          'relative w-full rounded-xl bg-white shadow-2xl',
+          'relative w-full rounded-lg bg-white shadow-[0_4px_12px_rgba(0,0,0,0.15)]',
           sizes[size]
         )}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Header Section */}
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between border-b px-6 py-4">
+          <div className="flex items-center justify-between bg-[#F3F4F6] px-6 py-4 border-b border-[#E5E7EB]">
             {title && (
-              <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+              <h2 className="text-xl font-semibold text-gray-900 m-0">{title}</h2>
             )}
             {showCloseButton && (
               <button
                 onClick={onClose}
-                className="rounded-md p-1 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]"
+                className="rounded-lg p-2 text-gray-400 hover:text-gray-600 hover-lift focus:outline-none focus:ring-2 focus:ring-[#0D6EFD]"
               >
                 <FiX className="h-5 w-5" />
               </button>
             )}
           </div>
         )}
-        <div className="px-6 py-4">{children}</div>
+        
+        {/* Body Section */}
+        <div className="p-0">
+          <div className="flex flex-col gap-6 px-6 py-6">
+            {children}
+          </div>
+        </div>
+        
+        {/* Footer Section */}
+        {footer && (
+          <div className="flex justify-end gap-3 px-6 py-4 border-t border-[#E5E7EB]">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

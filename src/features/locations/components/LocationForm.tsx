@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -23,9 +24,11 @@ interface LocationFormProps {
   location?: LocationResponseDto;
   onSuccess: () => void;
   onCancel: () => void;
+  formId?: string;
+  onSubmittingChange?: (isSubmitting: boolean) => void;
 }
 
-export function LocationForm({ location, onSuccess, onCancel }: LocationFormProps) {
+export function LocationForm({ location, onSuccess, onCancel, formId = 'location-form', onSubmittingChange }: LocationFormProps) {
   const { session } = useSession();
   const queryClient = useQueryClient();
   const userCompanyId = session?.companyId;
@@ -103,8 +106,14 @@ export function LocationForm({ location, onSuccess, onCancel }: LocationFormProp
       ? [{ value: userCompanyId, label: 'Your Company' }]
       : [];
 
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+
+  useEffect(() => {
+    onSubmittingChange?.(isSubmitting);
+  }, [isSubmitting, onSubmittingChange]);
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form id={formId} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       {session?.role === 'SUPERADMIN' && (
         <Select
           label="Company *"
@@ -126,15 +135,6 @@ export function LocationForm({ location, onSuccess, onCancel }: LocationFormProp
         {...register('address')}
         error={errors.address?.message}
       />
-
-      <div className="flex justify-end gap-2 pt-4">
-        <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" isLoading={isSubmitting}>
-          {location ? 'Update' : 'Create'}
-        </Button>
-      </div>
     </form>
   );
 }

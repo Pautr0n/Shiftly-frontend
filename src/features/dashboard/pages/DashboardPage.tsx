@@ -74,14 +74,14 @@ export function DashboardPage() {
 
   const statsCards = [
     {
-      title: 'Total Employees',
+      title: 'Employees',
       value: totalEmployees,
       icon: FiUsers,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
     },
     {
-      title: 'Shifts This Week',
+      title: 'Shifts (This Week)',
       value: shiftsThisWeek,
       icon: FiCalendar,
       color: 'text-green-600',
@@ -111,64 +111,68 @@ export function DashboardPage() {
   ];
 
 
+  // Capitalize first letter of username for display
+  const displayUsername = session?.username 
+    ? session.username.charAt(0).toUpperCase() + session.username.slice(1)
+    : '';
+
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-12">
+      {/* Page Title - 8px grid spacing */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-500 mt-1">Welcome back, {session?.username}!</p>
+        <h1 className="text-3xl font-semibold text-gray-900 mb-2">Dashboard</h1>
+        <p className="text-base text-gray-600">Welcome back, {displayUsername || 'Admin'}!</p>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* Stats Cards - 3 column grid with 24px gap (8px grid) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
         {statsCards.map((stat, index) => {
           const Icon = stat.icon;
           return (
             <div
               key={index}
-              className={`${stat.bgColor} rounded-lg p-6 border border-gray-200`}
+              className="bg-white rounded-lg border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-6 flex flex-col gap-4 mb-4 hover-lift"
             >
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                  <p className={`text-3xl font-bold ${stat.color} mt-2`}>
-                    {stat.value}
-                  </p>
-                </div>
-                <Icon className={`h-8 w-8 ${stat.color}`} />
+                <p className="text-sm font-medium text-[#6B7280]">{stat.title}</p>
+                <Icon className={`h-6 w-6 ${stat.color}`} />
               </div>
+              <p className={`text-2xl font-semibold ${stat.color}`}>
+                {stat.value}
+              </p>
             </div>
           );
         })}
       </div>
 
-      {/* Upcoming Shifts */}
+      {/* Upcoming Shifts - Weekly Summary */}
       {upcomingShiftsData && upcomingShiftsData.content.length > 0 && (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="bg-white rounded-lg border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-6">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-6">
             Upcoming Shifts (Next 7 Days)
           </h2>
-          <div className="space-y-3">
+          <div className="flex flex-col gap-4">
             {upcomingShiftsData.content.slice(0, 5).map((shift) => {
               const isComplete =
                 shift.assignedEmployeesCount >= shift.requiredEmployees;
               return (
                 <div
                   key={shift.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 hover-lift transition-colors"
                 >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium">{shift.locationName}</span>
+                  <div className="flex-1 text-left">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-base font-semibold text-gray-900">{shift.locationName}</span>
                       <Badge variant={isComplete ? 'success' : 'warning'}>
                         {isComplete ? 'Complete' : 'Incomplete'}
                       </Badge>
                     </div>
-                    <div className="text-sm text-gray-600 mt-1">
+                    <div className="text-sm text-gray-600">
                       {formatDate(shift.date)} • {formatTime(shift.startTime)} -{' '}
                       {formatTime(shift.endTime)}
                     </div>
                   </div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm font-medium text-gray-700">
                     {shift.assignedEmployeesCount} / {shift.requiredEmployees} employees
                   </div>
                 </div>
@@ -178,54 +182,59 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="text-md font-semibold text-gray-900 mb-2">Quick Actions</h3>
-          <div className="space-y-2 text-sm">
-            <a
-              href="/shifts"
-              className="block text-blue-600 hover:text-blue-800 hover:underline"
-            >
-              View All Shifts →
-            </a>
-            <a
-              href="/employees"
-              className="block text-blue-600 hover:text-blue-800 hover:underline"
-            >
-              Manage Employees →
-            </a>
-            <a
-              href="/shift-templates"
-              className="block text-blue-600 hover:text-blue-800 hover:underline"
-            >
-              Shift Templates →
-            </a>
+      {/* Quick Actions Section - 48px spacing (8px grid) */}
+      <div>
+        <h2 className="text-2xl font-semibold text-gray-900 mb-6">Quick Actions</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-lg border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-6 flex flex-col gap-4">
+            <h3 className="text-xl font-semibold text-gray-900">Navigation</h3>
+            <div className="flex flex-col gap-2">
+              <a
+                href="/shifts"
+                className="inline-flex items-center text-base font-medium text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg px-6 py-3 bg-white hover:bg-gray-50 hover-lift transition-colors"
+              >
+                View All Shifts →
+              </a>
+              <a
+                href="/employees"
+                className="inline-flex items-center text-base font-medium text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg px-6 py-3 bg-white hover:bg-gray-50 hover-lift transition-colors"
+              >
+                Manage Employees →
+              </a>
+              <a
+                href="/shift-templates"
+                className="inline-flex items-center text-base font-medium text-gray-700 hover:text-gray-900 border border-gray-300 rounded-lg px-6 py-3 bg-white hover:bg-gray-50 hover-lift transition-colors"
+              >
+                Shift Templates →
+              </a>
+            </div>
           </div>
-        </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="text-md font-semibold text-gray-900 mb-2">Your Role</h3>
-          <Badge variant="info" className="mt-2">
-            {session?.role}
-          </Badge>
-          {session?.companyId && (
-            <p className="text-sm text-gray-600 mt-2">Company ID: {session.companyId}</p>
-          )}
-        </div>
+          <div className="bg-white rounded-lg border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-6 flex flex-col gap-4">
+            <h3 className="text-xl font-semibold text-gray-900">Account Information</h3>
+            <div className="flex flex-col gap-4">
+              <Badge variant="info">
+                {session?.role}
+              </Badge>
+              {session?.companyId && (
+                <p className="text-base text-gray-600">Company ID: {session.companyId}</p>
+              )}
+            </div>
+          </div>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h3 className="text-md font-semibold text-gray-900 mb-2">This Week</h3>
-          <div className="text-sm text-gray-600 space-y-1">
-            <p>Week of: {formatDate(startDateStr)}</p>
-            <p>Total Shifts: {shiftsThisWeek}</p>
-            <p>
-              Completion Rate:{' '}
-              {shiftsThisWeek > 0
-                ? Math.round((completeShifts / shiftsThisWeek) * 100)
-                : 0}
-              %
-            </p>
+          <div className="bg-white rounded-lg border border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.1)] p-6 flex flex-col gap-4">
+            <h3 className="text-xl font-semibold text-gray-900">This Week</h3>
+            <div className="flex flex-col gap-4 text-left">
+              <p className="text-base text-gray-600">Week of: {formatDate(startDateStr)}</p>
+              <p className="text-base text-gray-600">Total Shifts: {shiftsThisWeek}</p>
+              <p className="text-base text-gray-600">
+                Completion Rate:{' '}
+                {shiftsThisWeek > 0
+                  ? Math.round((completeShifts / shiftsThisWeek) * 100)
+                  : 0}
+                %
+              </p>
+            </div>
           </div>
         </div>
       </div>

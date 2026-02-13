@@ -26,10 +26,46 @@
 }
 
 body {
-  font-family: 'Inter', 'Roboto', sans-serif;
+  font-family: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5; /* 24px */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+/* Typography Hierarchy - Odoo-inspired */
+h1 {
+  font-size: 32px;
+  line-height: 1.25; /* 40px */
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 1.33; /* 32px */
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+h3 {
+  font-size: 20px;
+  line-height: 1.4; /* 28px */
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+label {
+  font-size: 14px;
+  line-height: 1.43; /* 20px */
+  font-weight: 500;
+}
+
+/* Max line length for readability */
+p, .text-content {
+  max-width: 75ch;
 }
 
 #root {

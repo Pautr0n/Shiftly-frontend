@@ -126,8 +126,9 @@ export function PositionListPage() {
 
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
+      <h1 className="text-2xl font-bold text-gray-900">Positions</h1>
+
+      <div className={`flex items-center justify-end ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Position
@@ -135,10 +136,12 @@ export function PositionListPage() {
       </div>
 
       {isLoading ? (
-        <LoadingSpinner message="Loading positions..." />
+        <div className={LAYOUT_SPACING.dataContainerMt}>
+          <LoadingSpinner message="Loading positions..." />
+        </div>
       ) : (
         <div className={LAYOUT_SPACING.dataContainerMt}>
-            <Table
+          <Table
             data={positions || []}
             columns={columns}
             emptyMessage="No positions found"

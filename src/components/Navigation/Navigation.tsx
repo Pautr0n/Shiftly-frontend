@@ -129,13 +129,13 @@ export default function Navigation() {
             className={({ isActive }) =>
               `flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive
-                  ? 'bg-[#28A745] text-white shadow-md'
+                  ? 'bg-[#28A745] text-white shadow-[0_2px_8px_rgba(0,0,0,0.1)]'
                   : 'text-white hover:bg-white/10 hover:text-white'
               }`
             }
           >
             <Icon className="h-5 w-5 flex-shrink-0" />
-            <span className="font-medium">{item.label}</span>
+            <span className="text-base font-medium">{item.label}</span>
           </NavLink>
         );
       })}

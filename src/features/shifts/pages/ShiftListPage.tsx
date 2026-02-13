@@ -203,8 +203,9 @@ export function ShiftListPage() {
 
   return (
     <div className={LAYOUT_SPACING.sectionGap}>
+      {/* Page Title and Action */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Shifts</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">Shifts</h1>
         <Button onClick={handleCreate}>
           <FiPlus className="mr-2 h-4 w-4" />
           Create Shift
@@ -212,15 +213,16 @@ export function ShiftListPage() {
       </div>
 
       {/* Filters */}
-      <div className={`grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg ${LAYOUT_SPACING.toolbarBottomPadding}`}>
+      <div className={`grid grid-cols-1 md:grid-cols-4 gap-4 p-6 bg-gray-50 rounded-lg ${LAYOUT_SPACING.toolbarBottomPadding}`}>
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Search..."
+          alignWithLabels={true}
         />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
+        <div className="flex flex-col gap-2">
+          <label className="block text-sm font-medium text-[#6B7280]">
             Location
           </label>
           <select
@@ -229,7 +231,7 @@ export function ShiftListPage() {
               const value = Number(e.target.value);
               setLocationFilter(value === 0 ? undefined : value);
             }}
-            className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="flex w-full rounded-lg border border-[#D1D5DB] bg-white px-4 py-3 text-base"
           >
             <option value={0}>All Locations</option>
             {locations?.map((l) => (
