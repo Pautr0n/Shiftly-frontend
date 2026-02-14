@@ -21,6 +21,7 @@ import type { EmployeePreferencesRequestDto } from '../../../types/api.types';
 const preferencesSchema = z.object({
   preferredDayOff: z.string().optional(),
   preferredShiftTemplateIds: z.array(z.number()).default([]),
+  shiftsPerWeek: z.number().min(1).max(7).nullable().optional(),
 });
 
 type PreferencesFormData = z.infer<typeof preferencesSchema>;
@@ -67,6 +68,7 @@ export function EmployeeDetailsPage() {
     defaultValues: {
       preferredDayOff: preferences?.preferredDayOff || '',
       preferredShiftTemplateIds: preferences?.preferredShiftTemplateIds || [],
+      shiftsPerWeek: preferences?.shiftsPerWeek ?? null,
     },
   });
 
@@ -88,6 +90,7 @@ export function EmployeeDetailsPage() {
     updatePreferencesMutation.mutate({
       preferredDayOff: data.preferredDayOff || undefined,
       preferredShiftTemplateIds: data.preferredShiftTemplateIds,
+      shiftsPerWeek: data.shiftsPerWeek ?? undefined,
     });
   };
 
@@ -95,6 +98,7 @@ export function EmployeeDetailsPage() {
     resetPreferencesForm({
       preferredDayOff: preferences?.preferredDayOff || '',
       preferredShiftTemplateIds: preferences?.preferredShiftTemplateIds || [],
+      shiftsPerWeek: preferences?.shiftsPerWeek ?? null,
     });
     setIsEditingPreferences(true);
   };
@@ -169,6 +173,14 @@ export function EmployeeDetailsPage() {
                 <p className="text-gray-900">{employee.preferredDayOff}</p>
               </div>
             )}
+            {employee.shiftsPerWeek != null && (
+              <div>
+                <label className="text-sm font-medium text-gray-500">
+                  Shifts per week
+                </label>
+                <p className="text-gray-900">{employee.shiftsPerWeek}</p>
+              </div>
+            )}
           </div>
         </Card>
 
@@ -197,6 +209,14 @@ export function EmployeeDetailsPage() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">
+                    Shifts per week
+                  </label>
+                  <p className="text-gray-900">
+                    {preferences?.shiftsPerWeek != null ? preferences.shiftsPerWeek : 'Not set'}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">
                     Preferred Shift Templates
                   </label>
                   <div className="mt-2">
@@ -219,6 +239,22 @@ export function EmployeeDetailsPage() {
                   {...registerPreferences('preferredDayOff')}
                   error={preferencesErrors.preferredDayOff?.message}
                 />
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Shifts per week
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={7}
+                    className="block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-accent focus:ring-accent sm:text-sm"
+                    {...registerPreferences('shiftsPerWeek', {
+                      valueAsNumber: true,
+                      setValueAs: (v) => (v === '' || isNaN(Number(v)) ? null : Number(v)),
+                    })}
+                  />
+                </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">

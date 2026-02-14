@@ -2,6 +2,8 @@ import { api } from './api';
 import type {
   EmployeeResponseDto,
   EmployeeRequestDto,
+  EmployeePreferencesResponseDto,
+  EmployeePreferencesRequestDto,
   PaginatedResponse,
 } from '../types/api.types';
 
@@ -59,14 +61,12 @@ export const employeeService = {
     });
   },
 
-  // Get employee preferences
-  getPreferences: async (id: number) => {
-    const response = await api.get(`/employees/${id}/preferences`);
+  getPreferences: async (id: number): Promise<EmployeePreferencesResponseDto> => {
+    const response = await api.get<EmployeePreferencesResponseDto>(`/employees/${id}/preferences`);
     return response.data;
   },
 
-  // Update employee preferences
-  updatePreferences: async (id: number, data: any) => {
+  updatePreferences: async (id: number, data: EmployeePreferencesRequestDto) => {
     const response = await api.put(`/employees/${id}/preferences`, data);
     return response.data;
   },

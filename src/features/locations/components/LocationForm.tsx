@@ -12,10 +12,14 @@ import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
 import type { LocationResponseDto, LocationRequestDto } from '../../../types/api.types';
 
+const DAYS_OF_WEEK = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
+
 const locationSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   address: z.string().min(1, 'Address is required'),
   companyId: z.number().min(1, 'Company is required'),
+  openDaysOfWeek: z.array(z.enum(DAYS_OF_WEEK)).optional(),
+  firstDayOfWeek: z.enum(DAYS_OF_WEEK).optional().or(z.literal('')),
 });
 
 type LocationFormData = z.infer<typeof locationSchema>;
@@ -44,6 +48,8 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
     register,
     handleSubmit,
     formState: { errors },
+    setValue,
+    watch,
   } = useForm<LocationFormData>({
     resolver: zodResolver(locationSchema),
     defaultValues: location
@@ -51,13 +57,19 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
           name: location.name,
           address: location.address,
           companyId: location.companyId,
+          openDaysOfWeek: location.openDaysOfWeek ?? [],
+          firstDayOfWeek: location.firstDayOfWeek || '',
         }
       : {
           name: '',
           address: '',
           companyId: userCompanyId || 0,
+          openDaysOfWeek: [],
+          firstDayOfWeek: '',
         },
   });
+
+  const selectedOpenDays = watch('openDaysOfWeek') ?? [];
 
   const createMutation = useMutation({
     mutationFn: (data: LocationRequestDto) => locationService.createLocation(data),
@@ -89,6 +101,8 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
       name: data.name,
       address: data.address,
       companyId: data.companyId,
+      openDaysOfWeek: data.openDaysOfWeek?.length ? data.openDaysOfWeek : undefined,
+      firstDayOfWeek: data.firstDayOfWeek || undefined,
     };
 
     if (location?.id) {
@@ -134,6 +148,47 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
         label="Address *"
         {...register('address')}
         error={errors.address?.message}
+      />
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Days open
+        </label>
+        <div className="flex flex-wrap gap-3">
+          {DAYS_OF_WEEK.map((day) => (
+            <label key={day} className="flex items-center">
+              <input
+                type="checkbox"
+                checked={selectedOpenDays.includes(day)}
+                onChange={(e) => {
+                  const current = [...selectedOpenDays];
+                  if (e.target.checked) {
+                    setValue('openDaysOfWeek', [...current, day].sort());
+                  } else {
+                    setValue(
+                      'openDaysOfWeek',
+                      current.filter((d) => d !== day)
+                    );
+                  }
+                }}
+                className="mr-2 rounded border-gray-300 text-accent focus:ring-accent"
+              />
+              <span className="text-sm capitalize">{day.toLowerCase().slice(0, 3)}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <Select
+        label="First day of week"
+        options={[
+          { value: '', label: 'Default' },
+          ...DAYS_OF_WEEK.map((d) => ({
+            value: d,
+            label: d.charAt(0) + d.slice(1).toLowerCase(),
+          })),
+        ]}
+        {...register('firstDayOfWeek')}
       />
     </form>
   );

@@ -45,12 +45,16 @@ export interface LocationResponseDto {
   name: string;
   address: string;
   companyId: number;
+  openDaysOfWeek?: string[];
+  firstDayOfWeek?: string;
 }
 
 export interface LocationRequestDto {
   name: string;
   address: string;
   companyId: number;
+  openDaysOfWeek?: string[];
+  firstDayOfWeek?: string;
 }
 
 // Position types
@@ -74,6 +78,7 @@ export interface EmployeeResponseDto {
   locations: string[];
   languages: string[];
   preferredDayOff?: string;
+  shiftsPerWeek?: number | null;
   preferredShiftTemplateIds: number[];
   createdAt: string;
   updatedAt: string;
@@ -91,6 +96,8 @@ export interface EmployeeRequestDto {
   locationIds: number[];
   languageIds: number[];
   preferredDayOff?: string;
+  shiftsPerWeek?: number | null;
+  preferredShiftTemplateIds?: number[];
   userId?: number | null;
 }
 
@@ -309,11 +316,13 @@ export interface LanguageRequestDto {
 export interface EmployeePreferencesResponseDto {
   preferredDayOff?: string;
   preferredShiftTemplateIds: number[];
+  shiftsPerWeek?: number | null;
 }
 
 export interface EmployeePreferencesRequestDto {
   preferredDayOff?: string;
   preferredShiftTemplateIds: number[];
+  shiftsPerWeek?: number | null;
 }
 
 // Change Password types

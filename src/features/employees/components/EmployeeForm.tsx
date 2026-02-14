@@ -11,6 +11,7 @@ import { positionService } from '../../../services/position.service';
 import { companyService } from '../../../services/company.service';
 import { locationService } from '../../../services/location.service';
 import { languageService } from '../../../services/language.service';
+import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
 import toast from 'react-hot-toast';
 import type { EmployeeResponseDto, EmployeeRequestDto } from '../../../types/api.types';
@@ -25,6 +26,8 @@ const employeeSchema = z.object({
   locationIds: z.array(z.number()).optional(),
   languageIds: z.array(z.number()).optional(),
   preferredDayOff: z.string().optional(),
+  shiftsPerWeek: z.number().min(1).max(7).nullable().optional(),
+  preferredShiftTemplateIds: z.array(z.number()).optional(),
   userId: z.number().nullable().optional(),
 });
 
@@ -83,6 +86,8 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
           locationIds: [],
           languageIds: [],
           preferredDayOff: employee.preferredDayOff || '',
+          shiftsPerWeek: employee.shiftsPerWeek ?? null,
+          preferredShiftTemplateIds: employee.preferredShiftTemplateIds ?? [],
           userId: employee.userId ?? null,
         }
       : {
@@ -95,6 +100,8 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
           locationIds: [],
           languageIds: [],
           preferredDayOff: '',
+          shiftsPerWeek: null,
+          preferredShiftTemplateIds: [],
           userId: null,
         },
   });
@@ -111,6 +118,14 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
 
   const selectedLocationIds = watch('locationIds') || [];
   const selectedLanguageIds = watch('languageIds') || [];
+  const shiftTemplatesCompanyId = companyId ?? selectedCompanyIds?.[0];
+  const { data: shiftTemplatesData } = useQuery({
+    queryKey: ['shift-templates', shiftTemplatesCompanyId],
+    queryFn: () =>
+      shiftTemplateService.getShiftTemplates({ page: 0, size: 1000 }),
+    enabled: !!shiftTemplatesCompanyId,
+  });
+  const selectedPreferredShiftTemplateIds = watch('preferredShiftTemplateIds') || [];
 
   const createMutation = useMutation({
     mutationFn: (data: EmployeeRequestDto) => employeeService.createEmployee(data),
@@ -157,6 +172,8 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       locationIds: data.locationIds || [],
       languageIds: data.languageIds || [],
       preferredDayOff: data.preferredDayOff || undefined,
+      shiftsPerWeek: data.shiftsPerWeek ?? undefined,
+      preferredShiftTemplateIds: data.preferredShiftTemplateIds?.length ? data.preferredShiftTemplateIds : undefined,
       userId: data.userId ?? undefined,
     };
 
@@ -319,6 +336,54 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
         options={dayOptions}
         {...register('preferredDayOff')}
       />
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Shifts per week
+        </label>
+        <input
+          type="number"
+          min={1}
+          max={7}
+          className="block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-accent focus:ring-accent sm:text-sm"
+          {...register('shiftsPerWeek', {
+            valueAsNumber: true,
+            setValueAs: (v) => (v === '' || isNaN(Number(v)) ? null : Number(v)),
+          })}
+        />
+        <p className="mt-1 text-xs text-gray-500">Optional. 1–7. Leave empty for default.</p>
+      </div>
+
+      {shiftTemplatesData?.content && shiftTemplatesData.content.length > 0 && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Preferred shift templates
+          </label>
+          <div className="space-y-2 max-h-32 overflow-y-auto border border-gray-300 rounded-md p-2">
+            {shiftTemplatesData.content.map((template) => (
+              <label key={template.id} className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={selectedPreferredShiftTemplateIds.includes(template.id)}
+                  onChange={(e) => {
+                    const current = selectedPreferredShiftTemplateIds;
+                    if (e.target.checked) {
+                      setValue('preferredShiftTemplateIds', [...current, template.id]);
+                    } else {
+                      setValue(
+                        'preferredShiftTemplateIds',
+                        current.filter((id) => id !== template.id)
+                      );
+                    }
+                  }}
+                  className="mr-2"
+                />
+                <span className="text-sm">{template.locationName} – {template.startTime}–{template.endTime}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
 
       {companyIdsForAssignable.length > 0 && (
         <Select
