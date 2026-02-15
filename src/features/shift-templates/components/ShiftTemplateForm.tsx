@@ -132,14 +132,27 @@ export function ShiftTemplateForm({
 
   const watchedPositions = watch('requiredPositions') ?? [];
 
-  // When editing, init language counts from template (API returns language names; we set count 1 for each)
+  // When editing, init language counts from template: prefer requiredLanguageRequirements, else requiredLanguages (names) with count 1
   useEffect(() => {
-    if (!shiftTemplate?.requiredLanguages?.length || !languages?.length) return;
-    const counts = languages
-      .filter((l) => shiftTemplate.requiredLanguages.includes(l.name))
-      .map((l) => ({ languageId: l.id, requiredCount: 1 }));
-    if (counts.length) setRequiredLanguageCounts(counts);
-  }, [shiftTemplate?.id, shiftTemplate?.requiredLanguages, languages]);
+    if (!shiftTemplate || !languages?.length) return;
+    if (
+      shiftTemplate.requiredLanguageRequirements &&
+      shiftTemplate.requiredLanguageRequirements.length > 0
+    ) {
+      const counts = shiftTemplate.requiredLanguageRequirements.map((r) => ({
+        languageId: r.languageId,
+        requiredCount: r.requiredCount,
+      }));
+      setRequiredLanguageCounts(counts);
+      return;
+    }
+    if (shiftTemplate.requiredLanguages?.length) {
+      const counts = languages
+        .filter((l) => shiftTemplate.requiredLanguages!.includes(l.name))
+        .map((l) => ({ languageId: l.id, requiredCount: 1 }));
+      if (counts.length) setRequiredLanguageCounts(counts);
+    }
+  }, [shiftTemplate?.id, shiftTemplate?.requiredLanguages, shiftTemplate?.requiredLanguageRequirements, languages]);
 
   // For position dropdown: exclude positions already selected in other rows
   const getPositionOptionsForIndex = (index: number) => {
@@ -215,7 +228,10 @@ export function ShiftTemplateForm({
       idealEmployees: data.idealEmployees,
       description: data.description || undefined,
       requiredPositions: validPositions,
-      requiredLanguageIds: languageIdsWithCount.map((r) => r.languageId),
+      requiredLanguageRequirements:
+        languageIdsWithCount.length > 0
+          ? languageIdsWithCount.map((r) => ({ languageId: r.languageId, requiredCount: r.requiredCount }))
+          : undefined,
       isActive: data.isActive,
     };
 

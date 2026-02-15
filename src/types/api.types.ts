@@ -200,6 +200,12 @@ export interface ShiftTemplateResponseDto {
     idealCount?: number;
   }>;
   requiredLanguages: string[];
+  /** Per-language required count (languageId, languageName, requiredCount). */
+  requiredLanguageRequirements?: Array<{
+    languageId: number;
+    languageName: string;
+    requiredCount: number;
+  }>;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -218,8 +224,8 @@ export interface ShiftTemplateRequestDto {
     idealCount?: number;
   }>;
   requiredLanguageIds?: number[];
-  /** When provided, specifies required count per language (languageId -> requiredCount). Overrides requiredLanguageIds if present. */
-  requiredLanguageCounts?: Array<{ languageId: number; requiredCount: number }>;
+  /** Per-language required count. When non-empty, backend uses this instead of requiredLanguageIds. */
+  requiredLanguageRequirements?: Array<{ languageId: number; requiredCount: number }>;
   isActive: boolean;
 }
 

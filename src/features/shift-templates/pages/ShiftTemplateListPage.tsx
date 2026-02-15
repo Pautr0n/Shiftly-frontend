@@ -164,11 +164,17 @@ export function ShiftTemplateListPage() {
       header: 'Languages',
       render: (template: ShiftTemplateResponseDto) => (
         <div className="flex flex-wrap gap-1">
-          {template.requiredLanguages.map((lang, idx) => (
-            <Badge key={idx} variant="default">
-              {lang.code}
-            </Badge>
-          ))}
+          {template.requiredLanguageRequirements?.length
+            ? template.requiredLanguageRequirements.map((r, idx) => (
+                <Badge key={idx} variant="default">
+                  {r.languageName} ({r.requiredCount})
+                </Badge>
+              ))
+            : (template.requiredLanguages ?? []).map((lang, idx) => (
+                <Badge key={idx} variant="default">
+                  {lang}
+                </Badge>
+              ))}
         </div>
       ),
     },
