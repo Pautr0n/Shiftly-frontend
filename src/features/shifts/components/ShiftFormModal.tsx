@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -12,6 +13,8 @@ import { locationService } from '../../../services/location.service';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
 import { getApiErrorMessage } from '@/utils/errorUtils';
+import { formatDate } from '@/utils/date.utils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
 import type {
   ShiftInstanceResponseDto,
@@ -92,6 +95,10 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
   const queryClient = useQueryClient();
   const companyId = session?.companyId;
   const [createMode, setCreateMode] = useState<CreateMode>('single');
+  const [replaceConfirm, setReplaceConfirm] = useState<{
+    payload: RangeFormData;
+    existingDates: string[];
+  } | null>(null);
 
   const { data: locations } = useQuery({
     queryKey: ['locations', companyId],
@@ -172,18 +179,25 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
 
   const generateRangeMutation = useMutation({
     mutationFn: (data: GenerateRangeRequestDto) =>
-      shiftService.generateRangeShifts(data),
+      shiftService.generateAndScheduleRange(data),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      setReplaceConfirm(null);
       toast.success(
         data.count === 0
           ? 'No shifts created (all days blacked out or closed)'
-          : `Generated ${data.count} shift${data.count === 1 ? '' : 's'}`
+          : `Created and scheduled ${data.count} shift${data.count === 1 ? '' : 's'}`
       );
-      onClose();
+      handleClose();
     },
     onError: (error: unknown) => {
-      toast.error(getApiErrorMessage(error, 'Failed to generate shifts'));
+      if (axios.isAxiosError(error) && error.response?.status === 409) {
+        const existingDates = (error.response?.data as { existingDates?: string[] })?.existingDates ?? [];
+        const payload = rangeForm.getValues();
+        setReplaceConfirm({ payload, existingDates });
+        return;
+      }
+      toast.error(getApiErrorMessage(error, 'Failed to create and schedule shifts'));
     },
   });
 
@@ -237,6 +251,17 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
       locationId: data.locationId,
       startDate: data.startDate,
       endDate: data.endDate,
+      replaceExisting: false,
+    });
+  };
+
+  const onConfirmReplace = () => {
+    if (!replaceConfirm) return;
+    generateRangeMutation.mutate({
+      locationId: replaceConfirm.payload.locationId,
+      startDate: replaceConfirm.payload.startDate,
+      endDate: replaceConfirm.payload.endDate,
+      replaceExisting: true,
     });
   };
 
@@ -305,7 +330,8 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
             error={rangeForm.formState.errors.endDate?.message}
           />
           <p className="text-sm text-gray-500">
-            Full weeks only (Monday–Sunday). Max 8 weeks.
+            Full weeks only (Monday–Sunday). Max 8 weeks. Shifts are created and
+            employees assigned in one step.
           </p>
           <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="secondary" onClick={handleClose}>
@@ -315,7 +341,7 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
               type="submit"
               isLoading={generateRangeMutation.isPending}
             >
-              Generate shifts
+              Create and schedule shifts
             </Button>
           </div>
         </form>
@@ -449,6 +475,38 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
         </div>
       </form>
       )}
+
+      <ConfirmDialog
+        isOpen={replaceConfirm !== null}
+        onClose={() => setReplaceConfirm(null)}
+        onConfirm={onConfirmReplace}
+        title="Replace existing shifts?"
+        message={
+          replaceConfirm ? (
+            <>
+              <p className="mb-2">
+                The following dates already have shifts. They will be replaced
+                by the new ones:
+              </p>
+              <ul className="list-disc list-inside text-sm text-gray-700 mb-2">
+                {replaceConfirm.existingDates.slice(0, 10).map((d) => (
+                  <li key={d}>{formatDate(d)}</li>
+                ))}
+                {replaceConfirm.existingDates.length > 10 && (
+                  <li>… and {replaceConfirm.existingDates.length - 10} more</li>
+                )}
+              </ul>
+              <p>Do you want to continue?</p>
+            </>
+          ) : (
+            ''
+          )
+        }
+        confirmLabel="Continue"
+        cancelLabel="Cancel"
+        variant="default"
+        isLoading={generateRangeMutation.isPending}
+      />
     </Modal>
   );
 }

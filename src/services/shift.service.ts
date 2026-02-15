@@ -58,6 +58,11 @@ export const shiftService = {
     await api.delete(`/shift-instances/${id}`);
   },
 
+  deleteShiftInstancesBulk: async (ids: number[]): Promise<void> => {
+    if (ids.length === 0) return;
+    await api.delete('/shift-instances/bulk', { data: ids });
+  },
+
   // Generate shifts for a month
   generateMonthShifts: async (
     data: GenerateMonthRequestDto
@@ -74,6 +79,16 @@ export const shiftService = {
   ): Promise<GenerateRangeResponseDto> => {
     const response = await api.post<GenerateRangeResponseDto>(
       '/shift-instances/generate-range',
+      data
+    );
+    return response.data;
+  },
+
+  generateAndScheduleRange: async (
+    data: GenerateRangeRequestDto
+  ): Promise<GenerateRangeResponseDto> => {
+    const response = await api.post<GenerateRangeResponseDto>(
+      '/shift-instances/generate-and-schedule-range',
       data
     );
     return response.data;

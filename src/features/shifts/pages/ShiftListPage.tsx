@@ -84,6 +84,9 @@ export function ShiftListPage() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isScheduleRangeModalOpen, setIsScheduleRangeModalOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
 
   // Fetch locations
   const { data: locations } = useQuery({
@@ -139,6 +142,42 @@ export function ShiftListPage() {
     }
   };
 
+  const currentPageIds = (data?.content ?? []).map((s) => s.id);
+  const allSelectedOnPage =
+    currentPageIds.length > 0 &&
+    currentPageIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelectAll = () => {
+    if (allSelectedOnPage) {
+      setSelectedIds((prev) => prev.filter((id) => !currentPageIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => [...new Set([...prev, ...currentPageIds])]);
+    }
+  };
+
+  const toggleSelectOne = (id: number) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkDeleteConfirm = async () => {
+    if (selectedIds.length === 0) return;
+    setIsBulkDeleting(true);
+    try {
+      await shiftService.deleteShiftInstancesBulk(selectedIds);
+      toast.success(`${selectedIds.length} shift(s) deleted successfully`);
+      setSelectedIds([]);
+      setBulkDeleteConfirm(false);
+      queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      refetch();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete shifts'));
+    } finally {
+      setIsBulkDeleting(false);
+    }
+  };
+
   const handleShiftModalClose = () => {
     setIsShiftModalOpen(false);
     setEditingShift(null);
@@ -152,6 +191,20 @@ export function ShiftListPage() {
   };
 
   const columns = [
+    {
+      key: 'select',
+      header: '',
+      render: (shift: ShiftInstanceResponseDto) => (
+        <input
+          type="checkbox"
+          checked={selectedIds.includes(shift.id)}
+          onChange={() => toggleSelectOne(shift.id)}
+          onClick={(e) => e.stopPropagation()}
+          aria-label={`Select shift ${shift.id}`}
+          className="h-4 w-4 rounded border-gray-300"
+        />
+      ),
+    },
     {
       key: 'date',
       header: 'Date',
@@ -360,6 +413,40 @@ export function ShiftListPage() {
         <LoadingSpinner message="Loading shifts..." />
       ) : (
         <div className={LAYOUT_SPACING.dataContainerMt}>
+          {(data?.content?.length ?? 0) > 0 && (
+            <div className="flex flex-wrap items-center gap-4 mb-3">
+              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allSelectedOnPage}
+                  onChange={toggleSelectAll}
+                  className="h-4 w-4 rounded border-gray-300"
+                />
+                Select all (current page)
+              </label>
+              {selectedIds.length > 0 && (
+                <>
+                  <span className="text-sm text-gray-600">
+                    {selectedIds.length} selected
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setSelectedIds([])}
+                  >
+                    Clear selection
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => setBulkDeleteConfirm(true)}
+                  >
+                    Delete selected
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
           <Table
             data={data?.content || []}
             columns={columns}
@@ -402,6 +489,18 @@ export function ShiftListPage() {
         cancelLabel="Cancel"
         variant="danger"
         isLoading={isDeleting}
+      />
+
+      <ConfirmDialog
+        isOpen={bulkDeleteConfirm}
+        onClose={() => setBulkDeleteConfirm(false)}
+        onConfirm={handleBulkDeleteConfirm}
+        title="Delete selected shifts"
+        message={`Are you sure you want to delete ${selectedIds.length} shift(s)?`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isBulkDeleting}
       />
     </div>
   );

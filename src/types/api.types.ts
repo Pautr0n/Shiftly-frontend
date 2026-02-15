@@ -289,11 +289,17 @@ export interface GenerateRangeRequestDto {
   locationId: number;
   startDate: string;
   endDate: string;
+  replaceExisting?: boolean;
 }
 
 export interface GenerateRangeResponseDto {
   count: number;
   instances: ShiftInstanceResponseDto[];
+}
+
+export interface ShiftGenerationConflictDto {
+  message: string;
+  existingDates: string[];
 }
 
 export interface ScheduleDayRequestDto {
