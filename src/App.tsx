@@ -19,6 +19,7 @@ import { ShiftListPage } from './features/shifts/pages/ShiftListPage';
 import { DashboardPage } from './features/dashboard/pages/DashboardPage';
 import { SettingsPage } from './features/settings/pages/SettingsPage';
 import { AvailabilityListPage } from './features/availability/pages/AvailabilityListPage';
+import { NotificationsListPage } from './features/notifications/pages/NotificationsListPage';
 
 function App(): React.ReactElement {
   const { restoreSession } = useSession();
@@ -54,6 +55,7 @@ function App(): React.ReactElement {
           <Route path="/special-opening-hours" element={<SpecialOpeningHoursListPage />} />
           <Route path="/shifts" element={<ShiftListPage />} />
           <Route path="/availability" element={<AvailabilityListPage />} />
+          <Route path="/notifications" element={<NotificationsListPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
 

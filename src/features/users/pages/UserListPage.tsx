@@ -7,6 +7,7 @@ import { FiPlus, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
+import { Avatar } from '../../../components/ui/Avatar';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
@@ -173,9 +174,16 @@ export function UserListPage() {
       key: 'username',
       header: 'Username',
       render: (user: UserResponseDto) => (
-        <div>
-          <div className="font-medium">{user.username}</div>
-          <div className="text-sm text-gray-500">{user.email}</div>
+        <div className="flex items-center gap-3">
+          <Avatar
+            src={user.profilePictureUrl}
+            name={user.username}
+            size="sm"
+          />
+          <div>
+            <div className="font-medium">{user.username}</div>
+            <div className="text-sm text-gray-500">{user.email}</div>
+          </div>
         </div>
       ),
     },

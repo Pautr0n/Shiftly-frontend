@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FiArrowLeft, FiEdit, FiSave, FiX } from 'react-icons/fi';
+import { Avatar } from '../../../components/ui/Avatar';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
@@ -140,6 +141,12 @@ export function EmployeeDetailsPage() {
           <FiArrowLeft className="mr-2 h-4 w-4" />
           Back
         </Button>
+        <Avatar
+          src={employee.profilePictureUrl}
+          name={`${employee.name} ${employee.surname}`}
+          size="lg"
+          className="shrink-0"
+        />
         <h1 className="text-2xl font-bold text-gray-900">
           {employee.name} {employee.surname}
         </h1>

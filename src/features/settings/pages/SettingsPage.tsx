@@ -1,13 +1,17 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '../../auth/hooks/useSession';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
+import { Avatar } from '../../../components/ui/Avatar';
 import { authService } from '../../../services/auth.service';
+import { userService } from '../../../services/user.service';
+import { mediaService } from '../../../services/media.service';
 import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 
@@ -37,10 +41,21 @@ const changePasswordSchema = z.object({
 
 type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 export function SettingsPage() {
   const { session } = useSession();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isUploadingPicture, setIsUploadingPicture] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const { data: currentUser } = useQuery({
+    queryKey: ['user', session?.userId],
+    queryFn: () => userService.getUserById(session!.userId!),
+    enabled: !!session?.userId,
+  });
 
   const {
     register,
@@ -99,16 +114,75 @@ export function SettingsPage() {
     }
   };
 
+  const handleProfilePictureChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+      toast.error('Please select a JPEG, PNG or WebP image');
+      return;
+    }
+    setIsUploadingPicture(true);
+    try {
+      const { uploadUrl, finalUrl } = await mediaService.getUploadUrl({
+        scope: 'user',
+        contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
+      });
+      await mediaService.uploadToPresignedUrl(uploadUrl, file, file.type);
+      await userService.updateMyProfilePicture(finalUrl);
+      queryClient.invalidateQueries({ queryKey: ['user', session?.userId] });
+      toast.success('Profile picture updated');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to upload profile picture'));
+    } finally {
+      setIsUploadingPicture(false);
+      e.target.value = '';
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <p className="text-gray-500 mt-1">Manage your account settings and preferences</p>
+      <div className="flex items-start gap-6">
+        <Avatar
+          src={currentUser?.profilePictureUrl}
+          name={session?.username}
+          size="lg"
+          className="shrink-0"
+        />
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+          <p className="text-gray-500 mt-1">Manage your account settings and preferences</p>
+        </div>
       </div>
 
       {/* Profile Settings */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Profile Information</h2>
+        <div className="flex items-center gap-4 mb-4">
+          <Avatar
+            src={currentUser?.profilePictureUrl}
+            name={session?.username}
+            size="md"
+          />
+          <div>
+            <p className="text-sm font-medium text-gray-700">Profile picture</p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={ACCEPTED_IMAGE_TYPES.join(',')}
+              className="hidden"
+              onChange={handleProfilePictureChange}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploadingPicture}
+              isLoading={isUploadingPicture}
+            >
+              Upload photo
+            </Button>
+          </div>
+        </div>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Input
             label="Username"

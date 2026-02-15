@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiArrowLeft } from 'react-icons/fi';
+import { Avatar } from '../../../components/ui/Avatar';
 import { Button } from '../../../components/ui/Button';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
@@ -85,13 +86,20 @@ export function EmployeeListPage() {
       key: 'name',
       header: 'Name',
       render: (employee: EmployeeResponseDto) => (
-        <div>
-          <div className="font-medium">
-            {employee.name} {employee.surname}
+        <div className="flex items-center gap-3">
+          <Avatar
+            src={employee.profilePictureUrl}
+            name={`${employee.name} ${employee.surname}`}
+            size="sm"
+          />
+          <div>
+            <div className="font-medium">
+              {employee.name} {employee.surname}
+            </div>
+            {employee.email && (
+              <div className="text-sm text-gray-500">{employee.email}</div>
+            )}
           </div>
-          {employee.email && (
-            <div className="text-sm text-gray-500">{employee.email}</div>
-          )}
         </div>
       ),
     },

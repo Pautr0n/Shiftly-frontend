@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Avatar } from '../../../components/ui/Avatar';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { employeeService } from '../../../services/employee.service';
+import { mediaService } from '../../../services/media.service';
 import { userService } from '../../../services/user.service';
 import { positionService } from '../../../services/position.service';
 import { companyService } from '../../../services/company.service';
@@ -41,10 +43,15 @@ interface EmployeeFormProps {
   onCancel: () => void;
 }
 
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProps) {
   const { session } = useSession();
   const queryClient = useQueryClient();
   const companyId = session?.companyId;
+  const [pendingProfileFile, setPendingProfileFile] = useState<File | null>(null);
+  const profileFileInputRef = useRef<HTMLInputElement>(null);
+  const pendingProfileFileRef = useRef<File | null>(null);
 
   const { data: positions } = useQuery({
     queryKey: ['positions', companyId],
@@ -162,11 +169,6 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
 
   const createMutation = useMutation({
     mutationFn: (data: EmployeeRequestDto) => employeeService.createEmployee(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['employees'] });
-      toast.success('Employee created successfully');
-      onSuccess();
-    },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, 'Failed to create employee'));
     },
@@ -175,17 +177,12 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<EmployeeRequestDto> }) =>
       employeeService.updateEmployee(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['employees'] });
-      toast.success('Employee updated successfully');
-      onSuccess();
-    },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, 'Failed to update employee'));
     },
   });
 
-  const onSubmit = (data: EmployeeFormData) => {
+  const onSubmit = async (data: EmployeeFormData) => {
     const payload: EmployeeRequestDto = {
       name: data.name,
       surname: data.surname,
@@ -201,10 +198,42 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       userId: data.userId ?? undefined,
     };
 
+    pendingProfileFileRef.current = pendingProfileFile;
+
+    const doSuccess = async (employeeId: number) => {
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+      queryClient.invalidateQueries({ queryKey: ['employee', employeeId] });
+      const file = pendingProfileFileRef.current;
+      if (file && ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        try {
+          const { uploadUrl, finalUrl } = await mediaService.getUploadUrl({
+            scope: 'employee',
+            entityId: employeeId,
+            contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
+          });
+          await mediaService.uploadToPresignedUrl(uploadUrl, file, file.type);
+          await employeeService.updateEmployee(employeeId, { profilePictureUrl: finalUrl });
+          queryClient.invalidateQueries({ queryKey: ['employees'] });
+          queryClient.invalidateQueries({ queryKey: ['employee', employeeId] });
+        } catch (err) {
+          toast.error(getApiErrorMessage(err, 'Profile picture upload failed'));
+        }
+      }
+      toast.success(employee ? 'Employee updated successfully' : 'Employee created successfully');
+      onSuccess();
+    };
+
     if (employee?.id) {
-      updateMutation.mutate({ id: employee.id, data: payload });
+      updateMutation.mutate(
+        { id: employee.id, data: payload },
+        {
+          onSuccess: () => doSuccess(employee.id!),
+        }
+      );
     } else {
-      createMutation.mutate(payload);
+      createMutation.mutate(payload, {
+        onSuccess: (created) => doSuccess(created.id),
+      });
     }
   };
 
@@ -221,6 +250,38 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="flex items-center gap-4">
+        <Avatar
+          src={pendingProfileFile ? undefined : employee?.profilePictureUrl}
+          name={watch('name') && watch('surname') ? `${watch('name')} ${watch('surname')}` : 'Employee'}
+          size="lg"
+        />
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Profile picture</label>
+          <input
+            ref={profileFileInputRef}
+            type="file"
+            accept={ACCEPTED_IMAGE_TYPES.join(',')}
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              setPendingProfileFile(f ?? null);
+            }}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => profileFileInputRef.current?.click()}
+          >
+            {pendingProfileFile ? 'Change photo' : 'Upload photo'}
+          </Button>
+          {pendingProfileFile && (
+            <p className="mt-1 text-xs text-gray-500">{pendingProfileFile.name}</p>
+          )}
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-4">
         <Input
           label="Name"

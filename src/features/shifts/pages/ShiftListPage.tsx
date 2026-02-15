@@ -23,6 +23,47 @@ import { LAYOUT_SPACING } from '@/utils/constants';
 import { getApiErrorMessage } from '@/utils/errorUtils';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
+function shiftAssignedCount(shift: ShiftInstanceResponseDto): number {
+  return shift.assignedEmployeesCount ?? shift.assignedEmployees ?? 0;
+}
+
+function requirementsTooltipTitle(shift: ShiftInstanceResponseDto): string {
+  const pos = shift.positionRequirementStatus ?? [];
+  const lang = shift.languageRequirementStatus ?? [];
+  const posLines =
+    pos.length === 0
+      ? ['Positions: —']
+      : [
+          'Positions:',
+          ...pos.map(
+            (p) =>
+              `  ${p.positionName}: ${p.assignedCount}/${p.requiredCount}${p.idealCount != null ? ` (ideal ${p.idealCount})` : ''}`
+          ),
+        ];
+  const langLines =
+    lang.length === 0
+      ? ['Languages: —']
+      : [
+          'Languages:',
+          ...lang.map((l) => `  ${l.languageName}: ${l.assignedCount}/${l.requiredCount}`),
+        ];
+  return [...posLines, '', ...langLines].join('\n');
+}
+
+function requirementsSummary(shift: ShiftInstanceResponseDto): string {
+  const pos = shift.positionRequirementStatus ?? [];
+  const lang = shift.languageRequirementStatus ?? [];
+  const posStr =
+    pos.length === 0
+      ? '—'
+      : `${pos.reduce((s, p) => s + p.assignedCount, 0)}/${pos.reduce((s, p) => s + p.requiredCount, 0)} pos`;
+  const langStr =
+    lang.length === 0
+      ? '—'
+      : `${lang.reduce((s, l) => s + l.assignedCount, 0)}/${lang.reduce((s, l) => s + l.requiredCount, 0)} lang`;
+  return [posStr, langStr].filter(Boolean).join(', ');
+}
+
 export function ShiftListPage() {
   const { session } = useSession();
   const queryClient = useQueryClient();
@@ -134,23 +175,40 @@ export function ShiftListPage() {
       render: (shift: ShiftInstanceResponseDto) => (
         <div className="text-sm">
           <div>
-            Assigned: {shift.assignedEmployeesCount} / Required: {shift.requiredEmployees}
+            Assigned: {shiftAssignedCount(shift)} / Required: {shift.requiredEmployees}
           </div>
-          {shift.idealEmployees && (
+          {shift.idealEmployees != null && (
             <div className="text-gray-500">Ideal: {shift.idealEmployees}</div>
           )}
         </div>
       ),
     },
     {
+      key: 'requirements',
+      header: 'Requirements',
+      render: (shift: ShiftInstanceResponseDto) => {
+        const summary = requirementsSummary(shift);
+        const title = requirementsTooltipTitle(shift);
+        return (
+          <span
+            className="text-sm text-gray-600 cursor-help"
+            title={title}
+          >
+            {summary}
+          </span>
+        );
+      },
+    },
+    {
       key: 'status',
       header: 'Status',
       render: (shift: ShiftInstanceResponseDto) => {
-        const isFullyStaffed = shift.assignedEmployeesCount >= shift.requiredEmployees;
-        const isOverStaffed = shift.idealEmployees
-          ? shift.assignedEmployeesCount > shift.idealEmployees
+        const assigned = shiftAssignedCount(shift);
+        const isFullyStaffed = assigned >= shift.requiredEmployees;
+        const isOverStaffed = shift.idealEmployees != null
+          ? assigned > shift.idealEmployees
           : false;
-        const isUnderStaffed = shift.assignedEmployeesCount < shift.requiredEmployees;
+        const isUnderStaffed = assigned < shift.requiredEmployees;
 
         let variant: 'success' | 'warning' | 'danger' | 'info' = 'info';
         let label = 'Incomplete';

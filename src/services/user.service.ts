@@ -80,4 +80,12 @@ export const userService = {
   resetPassword: async (id: number, newPassword: string): Promise<void> => {
     await api.patch(`/users/${id}/reset-password`, { newPassword });
   },
+
+  // Update current user's profile picture
+  updateMyProfilePicture: async (profilePictureUrl: string): Promise<UserResponseDto> => {
+    const response = await api.patch<UserResponseDto>('/users/me/profile-picture', {
+      profilePictureUrl,
+    });
+    return response.data;
+  },
 };

@@ -142,10 +142,44 @@ export function ShiftAssignmentModal({
             </div>
             <div>
               <span className="font-medium">Assigned:</span>{' '}
-              {shift.assignedEmployeesCount}
+              {(shift.assignedEmployeesCount ?? shift.assignedEmployees) ?? 0}
             </div>
           </div>
         </div>
+
+        {/* Requirements breakdown */}
+        {((shift.positionRequirementStatus?.length ?? 0) > 0 || (shift.languageRequirementStatus?.length ?? 0) > 0) && (
+          <div className="border-t pt-4">
+            <h3 className="text-sm font-medium mb-2">Requirements</h3>
+            <div className="space-y-3 text-sm">
+              {shift.positionRequirementStatus && shift.positionRequirementStatus.length > 0 && (
+                <div>
+                  <div className="font-medium text-gray-700 mb-1">Positions</div>
+                  <ul className="list-disc list-inside text-gray-600 space-y-0.5">
+                    {shift.positionRequirementStatus.map((p) => (
+                      <li key={p.positionId}>
+                        {p.positionName}: {p.assignedCount}/{p.requiredCount}
+                        {p.idealCount != null ? ` (ideal ${p.idealCount})` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {shift.languageRequirementStatus && shift.languageRequirementStatus.length > 0 && (
+                <div>
+                  <div className="font-medium text-gray-700 mb-1">Languages</div>
+                  <ul className="list-disc list-inside text-gray-600 space-y-0.5">
+                    {shift.languageRequirementStatus.map((l) => (
+                      <li key={l.languageId}>
+                        {l.languageName}: {l.assignedCount}/{l.requiredCount}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Assign New Employee */}
         <div className="border-t pt-4">

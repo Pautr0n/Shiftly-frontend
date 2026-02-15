@@ -110,6 +110,7 @@ export interface EmployeeResponseDto {
   updatedAt: string;
   userId?: number | null;
   linkedUsername?: string | null;
+  profilePictureUrl?: string | null;
 }
 
 export interface EmployeeRequestDto {
@@ -125,6 +126,7 @@ export interface EmployeeRequestDto {
   shiftsPerWeek?: number | null;
   preferredShiftTemplateIds?: number[];
   userId?: number | null;
+  profilePictureUrl?: string | null;
 }
 
 export interface AssignableUserDto {
@@ -141,6 +143,7 @@ export interface UserResponseDto {
   role: Role;
   companyId?: number;
   isActive: boolean;
+  profilePictureUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -229,6 +232,22 @@ export interface ShiftTemplateRequestDto {
   isActive: boolean;
 }
 
+// Shift instance requirement status (per-position / per-language)
+export interface PositionRequirementStatusDto {
+  positionId: number;
+  positionName: string;
+  requiredCount: number;
+  idealCount?: number;
+  assignedCount: number;
+}
+
+export interface LanguageRequirementStatusDto {
+  languageId: number;
+  languageName: string;
+  requiredCount: number;
+  assignedCount: number;
+}
+
 // Shift Instance types
 export interface ShiftInstanceResponseDto {
   id: number;
@@ -242,7 +261,11 @@ export interface ShiftInstanceResponseDto {
   idealEmployees?: number;
   isComplete: boolean;
   notes?: string;
-  assignedEmployeesCount: number;
+  /** Backend may send assignedEmployees */
+  assignedEmployeesCount?: number;
+  assignedEmployees?: number;
+  positionRequirementStatus?: PositionRequirementStatusDto[];
+  languageRequirementStatus?: LanguageRequirementStatusDto[];
   createdAt: string;
   updatedAt: string;
 }
@@ -367,4 +390,18 @@ export interface ChangePasswordRequestDto {
 // Reset Password types
 export interface ResetPasswordRequestDto {
   newPassword: string;
+}
+
+// Notification types
+export type NotificationType = 'SHIFT_ASSIGNED' | 'SHIFT_UNASSIGNED';
+
+export interface NotificationResponseDto {
+  id: number;
+  type: NotificationType;
+  title: string;
+  body: string | null;
+  read: boolean;
+  createdAt: string;
+  relatedEntityType: string | null;
+  relatedEntityId: number | null;
 }

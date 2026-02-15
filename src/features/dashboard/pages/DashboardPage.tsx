@@ -65,12 +65,12 @@ export function DashboardPage() {
   const upcomingShifts = upcomingShiftsData?.content.length || 0;
 
   // Calculate shift statistics
+  const assigned = (s: { assignedEmployeesCount?: number; assignedEmployees?: number; requiredEmployees: number }) =>
+    s.assignedEmployeesCount ?? s.assignedEmployees ?? 0;
   const completeShifts =
-    shiftsData?.content.filter((s) => s.assignedEmployeesCount >= s.requiredEmployees)
-      .length || 0;
+    shiftsData?.content.filter((s) => assigned(s) >= s.requiredEmployees).length || 0;
   const incompleteShifts =
-    shiftsData?.content.filter((s) => s.assignedEmployeesCount < s.requiredEmployees)
-      .length || 0;
+    shiftsData?.content.filter((s) => assigned(s) < s.requiredEmployees).length || 0;
 
   const statsCards = [
     {
@@ -153,8 +153,8 @@ export function DashboardPage() {
           </h2>
           <div className="flex flex-col gap-4">
             {upcomingShiftsData.content.slice(0, 5).map((shift) => {
-              const isComplete =
-                shift.assignedEmployeesCount >= shift.requiredEmployees;
+              const assignedCount = shift.assignedEmployeesCount ?? shift.assignedEmployees ?? 0;
+              const isComplete = assignedCount >= shift.requiredEmployees;
               return (
                 <div
                   key={shift.id}
@@ -173,7 +173,7 @@ export function DashboardPage() {
                     </div>
                   </div>
                   <div className="text-sm font-medium text-gray-700">
-                    {shift.assignedEmployeesCount} / {shift.requiredEmployees} employees
+                    {assignedCount} / {shift.requiredEmployees} employees
                   </div>
                 </div>
               );

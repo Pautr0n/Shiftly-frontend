@@ -239,6 +239,40 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
           />
         </div>
 
+        {/* Requirements breakdown (when editing) */}
+        {shift && ((shift.positionRequirementStatus?.length ?? 0) > 0 || (shift.languageRequirementStatus?.length ?? 0) > 0) && (
+          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <h3 className="text-sm font-medium text-gray-800 mb-2">Current requirements</h3>
+            <div className="space-y-3 text-sm">
+              {shift.positionRequirementStatus && shift.positionRequirementStatus.length > 0 && (
+                <div>
+                  <div className="font-medium text-gray-700 mb-1">Positions</div>
+                  <ul className="list-disc list-inside text-gray-600 space-y-0.5">
+                    {shift.positionRequirementStatus.map((p) => (
+                      <li key={p.positionId}>
+                        {p.positionName}: {p.assignedCount}/{p.requiredCount}
+                        {p.idealCount != null ? ` (ideal ${p.idealCount})` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {shift.languageRequirementStatus && shift.languageRequirementStatus.length > 0 && (
+                <div>
+                  <div className="font-medium text-gray-700 mb-1">Languages</div>
+                  <ul className="list-disc list-inside text-gray-600 space-y-0.5">
+                    {shift.languageRequirementStatus.map((l) => (
+                      <li key={l.languageId}>
+                        {l.languageName}: {l.assignedCount}/{l.requiredCount}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         <Input
           label="Notes"
           {...register('notes')}
