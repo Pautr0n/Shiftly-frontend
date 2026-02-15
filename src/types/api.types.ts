@@ -218,8 +218,6 @@ export interface ShiftTemplateRequestDto {
   locationId: number;
   startTime: string;
   endTime: string;
-  requiredEmployees: number;
-  idealEmployees?: number;
   description?: string;
   requiredPositions: Array<{
     positionId: number;

@@ -23,8 +23,6 @@ const shiftTemplateSchema = z.object({
   locationId: z.number().min(1, 'Location is required'),
   startTime: z.string().min(1, 'Start time is required'),
   endTime: z.string().min(1, 'End time is required'),
-  requiredEmployees: z.number().min(1, 'Required employees must be at least 1'),
-  idealEmployees: z.number().optional(),
   description: z.string().optional(),
   isActive: z.boolean(),
   requiredPositions: z
@@ -103,8 +101,6 @@ export function ShiftTemplateForm({
           locationId: shiftTemplate.locationId,
           startTime: shiftTemplate.startTime,
           endTime: shiftTemplate.endTime,
-          requiredEmployees: shiftTemplate.requiredEmployees ?? shiftTemplate.totalRequiredEmployees ?? 1,
-          idealEmployees: shiftTemplate.idealEmployees,
           description: shiftTemplate.description || '',
           isActive: shiftTemplate.isActive ?? true,
           requiredPositions:
@@ -120,8 +116,6 @@ export function ShiftTemplateForm({
           locationId: 0,
           startTime: '09:00',
           endTime: '17:00',
-          requiredEmployees: 1,
-          idealEmployees: undefined,
           description: '',
           isActive: true,
           requiredPositions: [],
@@ -224,8 +218,6 @@ export function ShiftTemplateForm({
       locationId: data.locationId,
       startTime: data.startTime,
       endTime: data.endTime,
-      requiredEmployees: data.requiredEmployees,
-      idealEmployees: data.idealEmployees,
       description: data.description || undefined,
       requiredPositions: validPositions,
       requiredLanguageRequirements:
@@ -277,23 +269,9 @@ export function ShiftTemplateForm({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <Input
-          label="Required Employees *"
-          type="number"
-          min="1"
-          {...register('requiredEmployees', { valueAsNumber: true })}
-          error={errors.requiredEmployees?.message}
-        />
-
-        <Input
-          label="Ideal Employees"
-          type="number"
-          min="1"
-          {...register('idealEmployees', { valueAsNumber: true })}
-          error={errors.idealEmployees?.message}
-        />
-      </div>
+      <p className="text-sm text-gray-500">
+        Required and ideal headcount are calculated from the position requirements below.
+      </p>
 
       <Input
         label="Description"

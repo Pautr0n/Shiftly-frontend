@@ -88,12 +88,10 @@ export const shiftService = {
     return response.data;
   },
 
-  // Schedule a month
-  scheduleMonth: async (data: GenerateMonthRequestDto): Promise<void> => {
-    await api.post('/shift-instances/schedule-month', data);
+  scheduleRange: async (data: GenerateRangeRequestDto): Promise<void> => {
+    await api.post('/shift-instances/schedule-range', data);
   },
 
-  // Get shift instances by location and date
   getShiftInstancesByLocationAndDate: async (
     locationId: number,
     date: string

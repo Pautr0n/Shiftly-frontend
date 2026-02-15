@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FiPlus, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiArrowLeft, FiCalendar } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
@@ -18,6 +18,7 @@ import type { ShiftInstanceResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
 import { ShiftAssignmentModal } from '../components/ShiftAssignmentModal';
 import { ShiftFormModal } from '../components/ShiftFormModal';
+import { ScheduleRangeModal } from '../components/ScheduleRangeModal';
 import { formatDate, formatTime } from '@/utils/date.utils';
 import { LAYOUT_SPACING } from '@/utils/constants';
 import { getApiErrorMessage } from '@/utils/errorUtils';
@@ -82,6 +83,7 @@ export function ShiftListPage() {
   const [selectedShift, setSelectedShift] = useState<ShiftInstanceResponseDto | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isScheduleRangeModalOpen, setIsScheduleRangeModalOpen] = useState(false);
 
   // Fetch locations
   const { data: locations } = useQuery({
@@ -290,10 +292,19 @@ export function ShiftListPage() {
             </Button>
           )}
         </div>
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Shift
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => setIsScheduleRangeModalOpen(true)}
+          >
+            <FiCalendar className="mr-2 h-4 w-4" />
+            Schedule range
+          </Button>
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Shift
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -361,11 +372,15 @@ export function ShiftListPage() {
         </div>
       )}
 
-      {/* Shift Form Modal */}
       <ShiftFormModal
         isOpen={isShiftModalOpen}
         onClose={handleShiftModalClose}
         shift={editingShift || undefined}
+      />
+
+      <ScheduleRangeModal
+        isOpen={isScheduleRangeModalOpen}
+        onClose={() => setIsScheduleRangeModalOpen(false)}
       />
 
       {/* Assignment Modal */}
