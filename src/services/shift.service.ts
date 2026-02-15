@@ -5,6 +5,8 @@ import type {
   ShiftAssignmentResponseDto,
   ShiftAssignmentRequestDto,
   GenerateMonthRequestDto,
+  GenerateRangeRequestDto,
+  GenerateRangeResponseDto,
   ScheduleDayRequestDto,
   PaginatedResponse,
 } from '../types/api.types';
@@ -62,6 +64,16 @@ export const shiftService = {
   ): Promise<ShiftInstanceResponseDto[]> => {
     const response = await api.post<ShiftInstanceResponseDto[]>(
       '/shift-instances/generate-month',
+      data
+    );
+    return response.data;
+  },
+
+  generateRangeShifts: async (
+    data: GenerateRangeRequestDto
+  ): Promise<GenerateRangeResponseDto> => {
+    const response = await api.post<GenerateRangeResponseDto>(
+      '/shift-instances/generate-range',
       data
     );
     return response.data;

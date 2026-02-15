@@ -287,6 +287,17 @@ export interface GenerateMonthRequestDto {
   month: number;
 }
 
+export interface GenerateRangeRequestDto {
+  locationId: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface GenerateRangeResponseDto {
+  count: number;
+  instances: ShiftInstanceResponseDto[];
+}
+
 export interface ScheduleDayRequestDto {
   locationId: number;
   date: string;
@@ -329,14 +340,14 @@ export interface BlackoutDayRequestDto {
   appliesToCompany?: boolean;
 }
 
-// Special Opening Hours types
+// Special Opening Hours types (backend uses openTime/closeTime)
 export interface SpecialOpeningHoursResponseDto {
   id: number;
   locationId: number;
   locationName: string;
   date: string;
-  openingTime: string;
-  closingTime: string;
+  openTime: string;
+  closeTime: string;
   reason: string;
   colorCode?: string;
   appliesToCompany: boolean;
@@ -347,8 +358,8 @@ export interface SpecialOpeningHoursResponseDto {
 export interface SpecialOpeningHoursRequestDto {
   locationId: number;
   date: string;
-  openingTime: string;
-  closingTime: string;
+  openTime: string;
+  closeTime: string;
   reason: string;
   colorCode?: string;
   appliesToCompany?: boolean;

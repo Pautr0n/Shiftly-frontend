@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -15,7 +16,28 @@ import toast from 'react-hot-toast';
 import type {
   ShiftInstanceResponseDto,
   ShiftInstanceRequestDto,
+  GenerateRangeRequestDto,
 } from '../../../types/api.types';
+
+const MONDAY = 1;
+const SUNDAY = 0;
+const MAX_RANGE_DAYS = 56;
+
+function isMonday(isoDate: string): boolean {
+  const d = new Date(isoDate + 'T12:00:00');
+  return d.getDay() === MONDAY;
+}
+
+function isSunday(isoDate: string): boolean {
+  const d = new Date(isoDate + 'T12:00:00');
+  return d.getDay() === SUNDAY;
+}
+
+function daysBetween(start: string, end: string): number {
+  const a = new Date(start + 'T12:00:00').getTime();
+  const b = new Date(end + 'T12:00:00').getTime();
+  return Math.round((b - a) / (24 * 60 * 60 * 1000)) + 1;
+}
 
 const shiftSchema = z.object({
   locationId: z.number().min(1, 'Location is required'),
@@ -28,7 +50,34 @@ const shiftSchema = z.object({
   shiftTemplateId: z.number().optional(),
 });
 
+const rangeSchema = z
+  .object({
+    locationId: z.number().min(1, 'Location is required'),
+    startDate: z.string().min(1, 'Start date is required'),
+    endDate: z.string().min(1, 'End date is required'),
+  })
+  .refine((data) => isMonday(data.startDate), {
+    message: 'Start date must be a Monday',
+    path: ['startDate'],
+  })
+  .refine((data) => isSunday(data.endDate), {
+    message: 'End date must be a Sunday',
+    path: ['endDate'],
+  })
+  .refine(
+    (data) => {
+      const days = daysBetween(data.startDate, data.endDate);
+      return days >= 1 && days <= MAX_RANGE_DAYS;
+    },
+    { message: 'Range must not exceed 8 weeks', path: ['endDate'] }
+  )
+  .refine(
+    (data) => data.endDate >= data.startDate,
+    { message: 'End date must be on or after start date', path: ['endDate'] }
+  );
+
 type ShiftFormData = z.infer<typeof shiftSchema>;
+type RangeFormData = z.infer<typeof rangeSchema>;
 
 interface ShiftFormModalProps {
   isOpen: boolean;
@@ -36,12 +85,14 @@ interface ShiftFormModalProps {
   shift?: ShiftInstanceResponseDto;
 }
 
+type CreateMode = 'single' | 'range';
+
 export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) {
   const { session } = useSession();
   const queryClient = useQueryClient();
   const companyId = session?.companyId;
+  const [createMode, setCreateMode] = useState<CreateMode>('single');
 
-  // Fetch locations
   const { data: locations } = useQuery({
     queryKey: ['locations', companyId],
     queryFn: () => locationService.getLocationsByCompany(companyId!),
@@ -110,6 +161,32 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
     },
   });
 
+  const rangeForm = useForm<RangeFormData>({
+    resolver: zodResolver(rangeSchema),
+    defaultValues: {
+      locationId: 0,
+      startDate: '',
+      endDate: '',
+    },
+  });
+
+  const generateRangeMutation = useMutation({
+    mutationFn: (data: GenerateRangeRequestDto) =>
+      shiftService.generateRangeShifts(data),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      toast.success(
+        data.count === 0
+          ? 'No shifts created (all days blacked out or closed)'
+          : `Generated ${data.count} shift${data.count === 1 ? '' : 's'}`
+      );
+      onClose();
+    },
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to generate shifts'));
+    },
+  });
+
   const updateMutation = useMutation({
     mutationFn: ({
       id,
@@ -150,8 +227,20 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
   // Reset form when modal closes
   const handleClose = () => {
     reset();
+    setCreateMode('single');
+    rangeForm.reset({ locationId: 0, startDate: '', endDate: '' });
     onClose();
   };
+
+  const onRangeSubmit = (data: RangeFormData) => {
+    generateRangeMutation.mutate({
+      locationId: data.locationId,
+      startDate: data.startDate,
+      endDate: data.endDate,
+    });
+  };
+
+  const showTabs = !shift;
 
   return (
     <Modal
@@ -161,7 +250,77 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
       closeOnBackdropClick={false}
       size="lg"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      {showTabs && (
+        <div className="flex gap-2 mb-4 border-b border-gray-200 pb-2">
+          <button
+            type="button"
+            onClick={() => setCreateMode('single')}
+            className={`px-3 py-1.5 rounded text-sm font-medium ${
+              createMode === 'single'
+                ? 'bg-gray-900 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Single date
+          </button>
+          <button
+            type="button"
+            onClick={() => setCreateMode('range')}
+            className={`px-3 py-1.5 rounded text-sm font-medium ${
+              createMode === 'range'
+                ? 'bg-gray-900 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            }`}
+          >
+            Date range
+          </button>
+        </div>
+      )}
+
+      {createMode === 'range' && showTabs ? (
+        <form
+          onSubmit={rangeForm.handleSubmit(onRangeSubmit)}
+          className="space-y-4"
+        >
+          <Select
+            label="Location *"
+            options={[
+              { value: 0, label: 'Select location' },
+              ...(locations?.map((l) => ({ value: l.id, label: l.name })) ||
+                []),
+            ]}
+            {...rangeForm.register('locationId', { valueAsNumber: true })}
+            error={rangeForm.formState.errors.locationId?.message}
+          />
+          <Input
+            label="Start date (Monday) *"
+            type="date"
+            {...rangeForm.register('startDate')}
+            error={rangeForm.formState.errors.startDate?.message}
+          />
+          <Input
+            label="End date (Sunday) *"
+            type="date"
+            {...rangeForm.register('endDate')}
+            error={rangeForm.formState.errors.endDate?.message}
+          />
+          <p className="text-sm text-gray-500">
+            Full weeks only (Monday–Sunday). Max 8 weeks.
+          </p>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button type="button" variant="secondary" onClick={handleClose}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              isLoading={generateRangeMutation.isPending}
+            >
+              Generate shifts
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Select
           label="Shift Template (Optional)"
           options={[
@@ -289,6 +448,7 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
           </Button>
         </div>
       </form>
+      )}
     </Modal>
   );
 }
