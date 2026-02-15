@@ -1,8 +1,10 @@
 import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { FiArrowLeft } from 'react-icons/fi';
 import { useSession } from '../../auth/hooks/useSession';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
@@ -44,6 +46,7 @@ type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function SettingsPage() {
+  const navigate = useNavigate();
   const { session } = useSession();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
@@ -140,17 +143,26 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-6">
-        <Avatar
-          src={currentUser?.profilePictureUrl}
-          name={session?.username}
-          size="lg"
-          className="shrink-0"
-        />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-          <p className="text-gray-500 mt-1">Manage your account settings and preferences</p>
+      {/* Profile header block: padding creates gap so it can't collapse */}
+      <div className="pt-6">
+        <div className="flex items-center justify-between gap-6 items-end">
+          <Avatar
+            src={currentUser?.profilePictureUrl}
+            name={session?.username}
+            size="xl"
+            className="shrink-0"
+          />
+          <div className="flex-1 min-w-0 flex flex-col justify-end">
+            <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
+            <p className="text-gray-500 mt-1">Manage your account settings and preferences</p>
+          </div>
+          <Button variant="ghost" onClick={() => navigate(-1)} className="shrink-0">
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
         </div>
+        {/* Spacer: padding ensures visible gap above Profile Information */}
+        <div className="pt-6" aria-hidden />
       </div>
 
       {/* Profile Settings */}

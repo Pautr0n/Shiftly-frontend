@@ -200,7 +200,7 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
 
     pendingProfileFileRef.current = pendingProfileFile;
 
-    const doSuccess = async (employeeId: number) => {
+    const doSuccess = async (employeeId: number, updatePayload: EmployeeRequestDto) => {
       queryClient.invalidateQueries({ queryKey: ['employees'] });
       queryClient.invalidateQueries({ queryKey: ['employee', employeeId] });
       const file = pendingProfileFileRef.current;
@@ -212,7 +212,10 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
             contentType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
           });
           await mediaService.uploadToPresignedUrl(uploadUrl, file, file.type);
-          await employeeService.updateEmployee(employeeId, { profilePictureUrl: finalUrl });
+          await employeeService.updateEmployee(employeeId, {
+            ...updatePayload,
+            profilePictureUrl: finalUrl,
+          });
           queryClient.invalidateQueries({ queryKey: ['employees'] });
           queryClient.invalidateQueries({ queryKey: ['employee', employeeId] });
         } catch (err) {
@@ -227,12 +230,12 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       updateMutation.mutate(
         { id: employee.id, data: payload },
         {
-          onSuccess: () => doSuccess(employee.id!),
+          onSuccess: () => doSuccess(employee.id!, payload),
         }
       );
     } else {
       createMutation.mutate(payload, {
-        onSuccess: (created) => doSuccess(created.id),
+        onSuccess: (created) => doSuccess(created.id, payload),
       });
     }
   };

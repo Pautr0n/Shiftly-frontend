@@ -109,7 +109,7 @@ export function SpecialOpeningHoursListPage() {
       header: 'Hours',
       render: (hours: SpecialOpeningHoursResponseDto) => (
         <div className="text-sm">
-          {formatTime(hours.openingTime)} - {formatTime(hours.closingTime)}
+          {formatTime(hours.openTime)} - {formatTime(hours.closeTime)}
         </div>
       ),
     },

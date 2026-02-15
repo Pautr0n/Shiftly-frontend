@@ -2,7 +2,7 @@ interface AvatarProps {
   src?: string | null;
   alt?: string;
   name?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
@@ -10,6 +10,7 @@ const sizeClasses = {
   sm: 'w-8 h-8 text-xs',
   md: 'w-10 h-10 text-sm',
   lg: 'w-16 h-16 text-lg',
+  xl: 'w-28 h-28 text-xl',
 };
 
 function initials(name: string): string {

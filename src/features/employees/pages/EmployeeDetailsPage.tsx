@@ -136,20 +136,27 @@ export function EmployeeDetailsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" onClick={() => navigate('/employees')}>
-          <FiArrowLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
-        <Avatar
-          src={employee.profilePictureUrl}
-          name={`${employee.name} ${employee.surname}`}
-          size="lg"
-          className="shrink-0"
-        />
-        <h1 className="text-2xl font-bold text-gray-900">
-          {employee.name} {employee.surname}
-        </h1>
+      {/* Profile header block: padding creates gap so it can't collapse */}
+      <div className="pt-6">
+        <div className="flex items-center justify-between gap-6 items-end">
+          <Avatar
+            src={employee.profilePictureUrl}
+            name={`${employee.name} ${employee.surname}`}
+            size="xl"
+            className="shrink-0"
+          />
+          <div className="flex-1 min-w-0 flex flex-col justify-end">
+            <h1 className="text-2xl font-bold text-gray-900">
+              {employee.name} {employee.surname}
+            </h1>
+          </div>
+          <Button variant="ghost" onClick={() => navigate('/employees')} className="shrink-0">
+            <FiArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+        </div>
+        {/* Spacer: padding ensures visible gap above Profile card */}
+        <div className="pt-6" aria-hidden />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

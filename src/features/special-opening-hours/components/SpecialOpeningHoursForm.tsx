@@ -18,8 +18,8 @@ import type {
 const specialOpeningHoursSchema = z.object({
   locationId: z.number().min(1, 'Location is required'),
   date: z.string().min(1, 'Date is required'),
-  openingTime: z.string().min(1, 'Opening time is required'),
-  closingTime: z.string().min(1, 'Closing time is required'),
+  openTime: z.string().min(1, 'Open time is required'),
+  closeTime: z.string().min(1, 'Close time is required'),
   reason: z.string().min(1, 'Reason is required'),
   colorCode: z.string().optional(),
   appliesToCompany: z.boolean(),
@@ -58,9 +58,9 @@ export function SpecialOpeningHoursForm({
     defaultValues: specialOpeningHours
       ? {
           locationId: specialOpeningHours.locationId,
-          date: specialOpeningHours.date.split('T')[0], // Extract date part from ISO string
-          openingTime: specialOpeningHours.openingTime,
-          closingTime: specialOpeningHours.closingTime,
+          date: specialOpeningHours.date.split('T')[0],
+          openTime: specialOpeningHours.openTime,
+          closeTime: specialOpeningHours.closeTime,
           reason: specialOpeningHours.reason,
           colorCode: specialOpeningHours.colorCode || '',
           appliesToCompany: specialOpeningHours.appliesToCompany,
@@ -68,8 +68,8 @@ export function SpecialOpeningHoursForm({
       : {
           locationId: 0,
           date: new Date().toISOString().split('T')[0],
-          openingTime: '09:00',
-          closingTime: '17:00',
+          openTime: '09:00',
+          closeTime: '17:00',
           reason: '',
           colorCode: '',
           appliesToCompany: false,
@@ -115,8 +115,8 @@ export function SpecialOpeningHoursForm({
     const payload: SpecialOpeningHoursRequestDto = {
       locationId: data.locationId,
       date: data.date,
-      openingTime: data.openingTime,
-      closingTime: data.closingTime,
+      openTime: data.openTime,
+      closeTime: data.closeTime,
       reason: data.reason,
       colorCode: data.colorCode || undefined,
       appliesToCompany: data.appliesToCompany,
@@ -157,17 +157,17 @@ export function SpecialOpeningHoursForm({
 
       <div className="grid grid-cols-2 gap-4">
         <Input
-          label="Opening Time *"
+          label="Open Time *"
           type="time"
-          {...register('openingTime')}
-          error={errors.openingTime?.message}
+          {...register('openTime')}
+          error={errors.openTime?.message}
         />
 
         <Input
-          label="Closing Time *"
+          label="Close Time *"
           type="time"
-          {...register('closingTime')}
-          error={errors.closingTime?.message}
+          {...register('closeTime')}
+          error={errors.closeTime?.message}
         />
       </div>
 
