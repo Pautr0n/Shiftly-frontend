@@ -1,5 +1,4 @@
 import { FiSearch } from 'react-icons/fi';
-import { Input } from './Input';
 import { cn } from '../../utils/cn';
 
 export interface SearchInputProps {

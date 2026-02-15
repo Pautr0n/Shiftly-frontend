@@ -4,10 +4,11 @@ import { cn } from '../../utils/cn';
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  helperText?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, id, ...props }, ref) => {
+  ({ className, label, error, helperText, id, ...props }, ref) => {
     const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
 
     return (
@@ -34,6 +35,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           <p className="text-sm text-red-600" role="alert">
             {error}
           </p>
+        )}
+        {helperText && !error && (
+          <p className="text-sm text-gray-500">{helperText}</p>
         )}
       </div>
     );

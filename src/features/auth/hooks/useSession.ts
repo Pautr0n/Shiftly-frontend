@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useSessionStore } from '../store/session.store';
-import type { UserSession } from '../../../services/api';
+import type { UserSession } from '@/services/api';
 
 // ============================================================================
 // TYPE DEFINITIONS

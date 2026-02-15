@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiUsers, FiArrowLeft } from 'react-icons/fi';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { FiPlus, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
@@ -18,8 +18,10 @@ import type { ShiftInstanceResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
 import { ShiftAssignmentModal } from '../components/ShiftAssignmentModal';
 import { ShiftFormModal } from '../components/ShiftFormModal';
-import { formatDate, formatTime } from '../../../utils/date.utils';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { formatDate, formatTime } from '@/utils/date.utils';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export function ShiftListPage() {
   const { session } = useSession();
@@ -37,6 +39,8 @@ export function ShiftListPage() {
   const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<ShiftInstanceResponseDto | null>(null);
   const [selectedShift, setSelectedShift] = useState<ShiftInstanceResponseDto | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Fetch locations
   const { data: locations } = useQuery({
@@ -59,17 +63,6 @@ export function ShiftListPage() {
     enabled: !!companyId,
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => shiftService.deleteShiftInstance(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['shifts'] });
-      toast.success('Shift deleted successfully');
-    },
-    onError: (error: any) => {
-      toast.error(error?.message || 'Failed to delete shift');
-    },
-  });
-
   const handleCreate = () => {
     setEditingShift(null);
     setIsShiftModalOpen(true);
@@ -85,9 +78,22 @@ export function ShiftListPage() {
     setIsAssignmentModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this shift?')) return;
-    deleteMutation.mutate(id);
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
+
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
+    try {
+      await shiftService.deleteShiftInstance(deleteConfirmId);
+      toast.success('Shift deleted successfully');
+      setDeleteConfirmId(null);
+      queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      refetch();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete shift'));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleShiftModalClose = () => {
@@ -186,7 +192,7 @@ export function ShiftListPage() {
             variant="delete"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(shift.id);
+              handleDeleteClick(shift.id);
             }}
           />
         </div>
@@ -312,6 +318,18 @@ export function ShiftListPage() {
           shift={selectedShift}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete shift"
+        message="Are you sure you want to delete this shift?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Select } from '../../../components/ui/Select';
 import { availabilityService } from '../../../services/availability.service';
 import { employeeService } from '../../../services/employee.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type {
   AvailabilityResponseDto,
@@ -96,8 +97,8 @@ export function AvailabilityForm({
       toast.success('Availability created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create availability');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create availability'));
     },
   });
 
@@ -114,8 +115,8 @@ export function AvailabilityForm({
       toast.success('Availability updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update availability');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update availability'));
     },
   });
 

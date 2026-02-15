@@ -1,65 +1,34 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
-import { getSession } from '../../../services/api';
-import type { Role } from '../../../types/api.types';
-import { Modal } from '../../../components/ui/Modal';
-import { Button } from '../../../components/ui/Button';
+import { useEffectiveSession } from '../hooks/useEffectiveSession';
+import { getSession } from '@/services/api';
+import { getAllowedRolesForPath } from '@/config/routes.config';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
-// Route to allowed roles mapping (matches Navigation.tsx)
-const routeRoles: Record<string, Role[]> = {
-  '/': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
-  '/companies': ['SUPERADMIN'],
-  '/locations': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
-  '/employees': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  '/employees/:id': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  '/positions': ['SUPERADMIN', 'COMPANYADMIN'],
-  '/users': ['SUPERADMIN', 'COMPANYADMIN'],
-  '/shifts': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
-  '/availability': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  '/shift-templates': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
-  '/blackout-days': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
-  '/special-opening-hours': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
-  '/languages': ['SUPERADMIN', 'COMPANYADMIN'],
-  '/settings': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
-};
-
 export function ProtectedRoute({ children }: ProtectedRouteProps): React.ReactElement {
-  const { isAuthenticated, session, restoreSession } = useSession();
+  const { session: storeSession, restoreSession } = useSession();
+  const { session: effectiveSession, isAuthenticated: effectiveIsAuthenticated } = useEffectiveSession();
   const location = useLocation();
-  const redirectTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Get allowed roles for current route
   const currentPath = location.pathname;
-  // Handle dynamic routes like /employees/:id
-  const routeKey = Object.keys(routeRoles).find(key => {
-    if (key.includes(':')) {
-      const pattern = key.replace(/:[^/]+/g, '[^/]+');
-      return new RegExp(`^${pattern}$`).test(currentPath);
-    }
-    return key === currentPath;
-  });
-  const allowedRoles = routeKey ? routeRoles[routeKey] : undefined;
+  const allowedRoles = getAllowedRolesForPath(currentPath);
 
-  // Fallback: Check storage directly if store says not authenticated but storage has session
-  // This handles race conditions where store hasn't initialized yet
-  const storageSession = getSession();
-  const effectiveIsAuthenticated = isAuthenticated || (storageSession !== null && storageSession.expiresAt > Date.now());
-  const effectiveSession = session || storageSession;
-
-  // Sync store from storage when we allowed access via storage session (so child pages see session in store)
+  // Only restore session from storage when storage has valid session but store is not hydrated yet (e.g. after refresh).
+  // Do NOT call restoreSession when store already has session – it would set a new object reference and cause an infinite loop.
   useEffect(() => {
-    if (session === null) {
-      const stored = getSession();
-      if (stored !== null && stored.expiresAt > Date.now()) {
-        restoreSession();
-      }
+    const stored = getSession();
+    const storageValid = stored !== null && stored.expiresAt > Date.now();
+    if (storageValid && storeSession === null) {
+      restoreSession();
     }
-  }, [session, restoreSession]);
+  }, [storeSession, restoreSession]);
 
   // Check if user has wrong role
   // Only check if user is authenticated, route has role restrictions, and user's role is not allowed

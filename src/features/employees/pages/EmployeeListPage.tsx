@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiArrowLeft } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
@@ -17,7 +16,9 @@ import { employeeService } from '../../../services/employee.service';
 import { useSession } from '../../auth/hooks/useSession';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { EmployeeResponseDto } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
 
 export function EmployeeListPage() {
@@ -31,6 +32,8 @@ export function EmployeeListPage() {
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<EmployeeResponseDto | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['employees', page, size, search, companyId],
@@ -54,15 +57,20 @@ export function EmployeeListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this employee?')) return;
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
 
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
     try {
-      await employeeService.deleteEmployee(id);
+      await employeeService.deleteEmployee(deleteConfirmId);
       toast.success('Employee deleted successfully');
+      setDeleteConfirmId(null);
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete employee');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete employee'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -155,7 +163,7 @@ export function EmployeeListPage() {
             variant="delete"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(employee.id!);
+              handleDeleteClick(employee.id!);
             }}
           />
         </div>
@@ -235,6 +243,18 @@ export function EmployeeListPage() {
           onCancel={handleModalClose}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete employee"
+        message="Are you sure you want to delete this employee? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

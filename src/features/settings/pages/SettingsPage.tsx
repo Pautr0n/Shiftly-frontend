@@ -8,6 +8,7 @@ import { Input } from '../../../components/ui/Input';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
 import { authService } from '../../../services/auth.service';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 
 const profileSchema = z.object({
@@ -60,8 +61,8 @@ export function SettingsPage() {
       // TODO: Implement user profile update API call
       // await userService.updateProfile(data);
       toast.success('Profile updated successfully');
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to update profile');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to update profile'));
     } finally {
       setIsLoading(false);
     }
@@ -93,8 +94,8 @@ export function SettingsPage() {
       });
       toast.success('Password changed successfully');
       handlePasswordModalClose();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to change password');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to change password'));
     }
   };
 

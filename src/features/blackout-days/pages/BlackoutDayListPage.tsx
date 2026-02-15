@@ -15,9 +15,11 @@ import { blackoutDayService } from '../../../services/blackoutDay.service';
 import { useSession } from '../../auth/hooks/useSession';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { BlackoutDayResponseDto } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
-import { formatDate } from '../../../utils/date.utils';
+import { formatDate } from '@/utils/date.utils';
 
 export function BlackoutDayListPage() {
   const { session } = useSession();
@@ -30,6 +32,8 @@ export function BlackoutDayListPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBlackoutDay, setEditingBlackoutDay] =
     useState<BlackoutDayResponseDto | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['blackout-days', page, size, search, companyId],
@@ -61,15 +65,20 @@ export function BlackoutDayListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this blackout day?')) return;
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
 
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
     try {
-      await blackoutDayService.deleteBlackoutDay(id);
+      await blackoutDayService.deleteBlackoutDay(deleteConfirmId);
       toast.success('Blackout day deleted successfully');
+      setDeleteConfirmId(null);
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete blackout day');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete blackout day'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -127,7 +136,7 @@ export function BlackoutDayListPage() {
             variant="delete"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(day.id);
+              handleDeleteClick(day.id);
             }}
           />
         </div>
@@ -208,6 +217,18 @@ export function BlackoutDayListPage() {
           onCancel={handleModalClose}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete blackout day"
+        message="Are you sure you want to delete this blackout day?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

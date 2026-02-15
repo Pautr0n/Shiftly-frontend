@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,6 +14,7 @@ import { locationService } from '../../../services/location.service';
 import { languageService } from '../../../services/language.service';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { EmployeeResponseDto, EmployeeRequestDto } from '../../../types/api.types';
 
@@ -118,6 +120,37 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
 
   const selectedLocationIds = watch('locationIds') || [];
   const selectedLanguageIds = watch('languageIds') || [];
+
+  const initialLocationIdsSet = useRef(false);
+  const initialLanguageIdsSet = useRef(false);
+
+  // When editing, resolve location/language names from API to IDs so checkboxes show as checked (once per employee)
+  useEffect(() => {
+    if (!employee || !locations?.length) return;
+    if (initialLocationIdsSet.current) return;
+    initialLocationIdsSet.current = true;
+    const ids = locations
+      .filter((loc) => employee.locations?.includes(loc.name))
+      .map((loc) => loc.id as number);
+    setValue('locationIds', ids);
+  }, [employee, locations, setValue]);
+
+  useEffect(() => {
+    if (!employee || !languages?.length) return;
+    if (initialLanguageIdsSet.current) return;
+    initialLanguageIdsSet.current = true;
+    const ids = languages
+      .filter((lang) => employee.languages?.includes(lang.name))
+      .map((lang) => lang.id as number);
+    setValue('languageIds', ids);
+  }, [employee, languages, setValue]);
+
+  // Reset refs when switching to a different employee or to create mode so we sync IDs again
+  useEffect(() => {
+    initialLocationIdsSet.current = false;
+    initialLanguageIdsSet.current = false;
+  }, [employee?.id]);
+
   const shiftTemplatesCompanyId = companyId ?? selectedCompanyIds?.[0];
   const { data: shiftTemplatesData } = useQuery({
     queryKey: ['shift-templates', shiftTemplatesCompanyId],
@@ -134,19 +167,10 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       toast.success('Employee created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create employee');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create employee'));
     },
   });
-
-  const getUpdateErrorMessage = (error: any) => {
-    if (error?.message) return error.message;
-    const data = error?.response?.data;
-    const status = error?.response?.status;
-    if (data?.message) return data.message;
-    if (status === 409) return 'This user is already assigned to another employee.';
-    return 'Failed to update employee';
-  };
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: Partial<EmployeeRequestDto> }) =>
@@ -156,8 +180,8 @@ export function EmployeeForm({ employee, onSuccess, onCancel }: EmployeeFormProp
       toast.success('Employee updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(getUpdateErrorMessage(error));
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update employee'));
     },
   });
 

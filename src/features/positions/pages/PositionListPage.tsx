@@ -12,7 +12,9 @@ import { useSession } from '../../auth/hooks/useSession';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import toast from 'react-hot-toast';
 import type { PositionDto } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export function PositionListPage() {
   const { session } = useSession();
@@ -22,6 +24,8 @@ export function PositionListPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPosition, setEditingPosition] = useState<PositionDto | null>(null);
   const [positionName, setPositionName] = useState('');
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data: positions, isLoading } = useQuery({
     queryKey: ['positions', companyId],
@@ -38,8 +42,8 @@ export function PositionListPage() {
       setIsModalOpen(false);
       setPositionName('');
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create position');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create position'));
     },
   });
 
@@ -53,19 +57,8 @@ export function PositionListPage() {
       setEditingPosition(null);
       setPositionName('');
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update position');
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => positionService.deletePosition(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['positions'] });
-      toast.success('Position deleted successfully');
-    },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to delete position');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update position'));
     },
   });
 
@@ -81,9 +74,21 @@ export function PositionListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this position?')) return;
-    deleteMutation.mutate(id);
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
+
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
+    try {
+      await positionService.deletePosition(deleteConfirmId);
+      queryClient.invalidateQueries({ queryKey: ['positions'] });
+      toast.success('Position deleted successfully');
+      setDeleteConfirmId(null);
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete position'));
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -117,7 +122,7 @@ export function PositionListPage() {
             <FiEdit className="h-4 w-4" />
           </button>
           <button
-            onClick={() => handleDelete(position.id)}
+            onClick={() => handleDeleteClick(position.id)}
             className="text-red-600 hover:text-red-800"
           >
             <FiTrash2 className="h-4 w-4" />
@@ -216,6 +221,18 @@ export function PositionListPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete position"
+        message="Are you sure you want to delete this position?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

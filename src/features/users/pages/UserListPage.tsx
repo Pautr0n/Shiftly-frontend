@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiCheckCircle, FiXCircle, FiKey } from 'react-icons/fi';
+import { FiPlus, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
@@ -18,7 +18,9 @@ import { userService } from '../../../services/user.service';
 import { companyService } from '../../../services/company.service';
 import { useSession } from '../../auth/hooks/useSession';
 import type { UserResponseDto } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
 
 const resetPasswordSchema = z.object({
@@ -48,6 +50,8 @@ export function UserListPage() {
   const [filterCompanyId, setFilterCompanyId] = useState<number | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [editingUser, setEditingUser] = useState<UserResponseDto | null>(null);
   const [resettingPasswordUser, setResettingPasswordUser] = useState<UserResponseDto | null>(null);
 
@@ -90,15 +94,20 @@ export function UserListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this user?')) return;
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
 
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
     try {
-      await userService.deleteUser(id);
+      await userService.deleteUser(deleteConfirmId);
       toast.success('User deleted successfully');
+      setDeleteConfirmId(null);
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete user');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete user'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -112,8 +121,8 @@ export function UserListPage() {
         toast.success('User activated successfully');
       }
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to update user status');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to update user status'));
     }
   };
 
@@ -141,8 +150,8 @@ export function UserListPage() {
       await userService.resetPassword(resettingPasswordUser.id, data.newPassword);
       toast.success('Password reset successfully');
       handlePasswordModalClose();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to reset password');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to reset password'));
     }
   };
 
@@ -238,7 +247,7 @@ export function UserListPage() {
             variant="delete"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(user.id);
+              handleDeleteClick(user.id);
             }}
           />
         </div>
@@ -345,6 +354,18 @@ export function UserListPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete user"
+        message="Are you sure you want to delete this user? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

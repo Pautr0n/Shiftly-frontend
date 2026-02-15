@@ -9,28 +9,28 @@ import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { CompanyPicker } from '../../../components/CompanyPicker';
 import { LocationForm } from '../components/LocationForm';
-import { locationService } from '../../../services/location.service';
-import { getSession } from '../../../services/api';
-import { useSession } from '../../auth/hooks/useSession';
-import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
+import { locationService } from '@/services/location.service';
+import { useEffectiveSession } from '@/features/auth/hooks/useEffectiveSession';
+import { useEffectiveCompanyId } from '@/features/auth/hooks/useEffectiveCompanyId';
 import type { LocationResponseDto } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
 
 export function LocationListPage() {
-  const { session } = useSession();
   const [searchParams] = useSearchParams();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
+  const { session: effectiveSession } = useEffectiveSession();
   const companyId = effectiveCompanyId;
-
-  const storageSession = getSession();
-  const effectiveSession = session ?? (storageSession && storageSession.expiresAt > Date.now() ? storageSession : null);
   const isSuperAdmin = String(effectiveSession?.role ?? '').toUpperCase() === 'SUPERADMIN';
   const urlCompanyId = searchParams.get('companyId');
   const hasNoCompanyInUrl = !urlCompanyId || urlCompanyId.trim() === '';
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState<LocationResponseDto | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [search, setSearch] = useState('');
   const [isFormSubmitting, setIsFormSubmitting] = useState(false);
 
@@ -57,15 +57,20 @@ export function LocationListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this location?')) return;
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
 
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
     try {
-      await locationService.deleteLocation(id);
+      await locationService.deleteLocation(deleteConfirmId);
       toast.success('Location deleted successfully');
+      setDeleteConfirmId(null);
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete location');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete location'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -107,7 +112,7 @@ export function LocationListPage() {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(location.id);
+              handleDeleteClick(location.id);
             }}
             className="text-red-600 hover:text-red-800"
           >
@@ -140,7 +145,7 @@ export function LocationListPage() {
     <div className={LAYOUT_SPACING.sectionGap}>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-semibold text-gray-900">Locations</h1>
-        {session?.role === 'SUPERADMIN' && companyId && (
+        {effectiveSession?.role === 'SUPERADMIN' && companyId && (
           <Button variant="secondary" size="sm" onClick={clearCompanyId}>
             <FiArrowLeft className="mr-2 h-4 w-4" />
             Change company
@@ -207,6 +212,18 @@ export function LocationListPage() {
           onSubmittingChange={setIsFormSubmitting}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete location"
+        message="Are you sure you want to delete this location? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

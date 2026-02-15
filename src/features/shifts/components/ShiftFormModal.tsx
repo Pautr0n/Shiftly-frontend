@@ -10,6 +10,7 @@ import { shiftService } from '../../../services/shift.service';
 import { locationService } from '../../../services/location.service';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type {
   ShiftInstanceResponseDto,
@@ -104,8 +105,8 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
       toast.success('Shift created successfully');
       onClose();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create shift');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create shift'));
     },
   });
 
@@ -122,8 +123,8 @@ export function ShiftFormModal({ isOpen, onClose, shift }: ShiftFormModalProps) 
       toast.success('Shift updated successfully');
       onClose();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update shift');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update shift'));
     },
   });
 

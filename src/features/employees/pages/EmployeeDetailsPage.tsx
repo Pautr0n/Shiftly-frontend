@@ -9,18 +9,17 @@ import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import { Select } from '../../../components/ui/Select';
-import { Modal } from '../../../components/ui/Modal';
 import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { employeeService } from '../../../services/employee.service';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
-import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { EmployeePreferencesRequestDto } from '../../../types/api.types';
 
 const preferencesSchema = z.object({
   preferredDayOff: z.string().optional(),
-  preferredShiftTemplateIds: z.array(z.number()).default([]),
+  preferredShiftTemplateIds: z.array(z.number()),
   shiftsPerWeek: z.number().min(1).max(7).nullable().optional(),
 });
 
@@ -66,8 +65,8 @@ export function EmployeeDetailsPage() {
   } = useForm<PreferencesFormData>({
     resolver: zodResolver(preferencesSchema),
     defaultValues: {
-      preferredDayOff: preferences?.preferredDayOff || '',
-      preferredShiftTemplateIds: preferences?.preferredShiftTemplateIds || [],
+      preferredDayOff: preferences?.preferredDayOff ?? '',
+      preferredShiftTemplateIds: preferences?.preferredShiftTemplateIds ?? [],
       shiftsPerWeek: preferences?.shiftsPerWeek ?? null,
     },
   });
@@ -81,8 +80,8 @@ export function EmployeeDetailsPage() {
       toast.success('Preferences updated successfully');
       setIsEditingPreferences(false);
     },
-    onError: (error: any) => {
-      toast.error(error?.message || 'Failed to update preferences');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update preferences'));
     },
   });
 

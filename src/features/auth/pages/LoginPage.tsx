@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
-import { Input } from '../../../components/ui/Input';
 import { Button } from '../../../components/ui/Button';
 
 export function LoginPage(): React.ReactElement {

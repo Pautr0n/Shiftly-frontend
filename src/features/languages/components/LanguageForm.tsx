@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { languageService } from '../../../services/language.service';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { LanguageResponseDto, LanguageRequestDto } from '../../../types/api.types';
 
@@ -48,8 +49,8 @@ export function LanguageForm({ language, onSuccess, onCancel }: LanguageFormProp
       toast.success('Language created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create language');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create language'));
     },
   });
 
@@ -61,8 +62,8 @@ export function LanguageForm({ language, onSuccess, onCancel }: LanguageFormProp
       toast.success('Language updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update language');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update language'));
     },
   });
 

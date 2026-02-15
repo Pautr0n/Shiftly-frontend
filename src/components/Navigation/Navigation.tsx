@@ -1,109 +1,6 @@
 import { NavLink } from 'react-router-dom';
-import { useSession } from '../../features/auth/hooks/useSession';
-import {
-  FiHome,
-  FiMapPin,
-  FiUsers,
-  FiBriefcase,
-  FiUser,
-  FiCalendar,
-  FiFileText,
-  FiXCircle,
-  FiClock,
-  FiGlobe,
-  FiSettings,
-  FiLayers,
-  FiCheckCircle,
-} from 'react-icons/fi';
-import type { Role } from '../../types/api.types';
-
-interface NavItem {
-  to: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  roles: Role[];
-}
-
-const navItems: NavItem[] = [
-  {
-    to: '/',
-    label: 'Dashboard',
-    icon: FiHome,
-    roles: ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
-  },
-  {
-    to: '/companies',
-    label: 'Companies',
-    icon: FiLayers,
-    roles: ['SUPERADMIN'],
-  },
-  {
-    to: '/locations',
-    label: 'Locations',
-    icon: FiMapPin,
-    roles: ['COMPANYADMIN', 'SHIFTMANAGER'],
-  },
-  {
-    to: '/employees',
-    label: 'Employees',
-    icon: FiUsers,
-    roles: ['COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  },
-  {
-    to: '/positions',
-    label: 'Positions',
-    icon: FiBriefcase,
-    roles: ['COMPANYADMIN'],
-  },
-  {
-    to: '/users',
-    label: 'Users',
-    icon: FiUser,
-    roles: ['COMPANYADMIN'],
-  },
-  {
-    to: '/shifts',
-    label: 'Shifts',
-    icon: FiCalendar,
-    roles: ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
-  },
-  {
-    to: '/availability',
-    label: 'Availability',
-    icon: FiCheckCircle,
-    roles: ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
-  },
-  {
-    to: '/shift-templates',
-    label: 'Shift Templates',
-    icon: FiFileText,
-    roles: ['COMPANYADMIN', 'SHIFTMANAGER'],
-  },
-  {
-    to: '/blackout-days',
-    label: 'Blackout Days',
-    icon: FiXCircle,
-    roles: ['COMPANYADMIN', 'SHIFTMANAGER'],
-  },
-  {
-    to: '/special-opening-hours',
-    label: 'Special Hours',
-    icon: FiClock,
-    roles: ['COMPANYADMIN', 'SHIFTMANAGER'],
-  },
-  {
-    to: '/languages',
-    label: 'Languages',
-    icon: FiGlobe,
-    roles: ['COMPANYADMIN'],
-  },
-  {
-    to: '/settings',
-    label: 'Settings',
-    icon: FiSettings,
-    roles: ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
-  },
-];
+import { useSession } from '@/features/auth/hooks/useSession';
+import { NAV_ITEMS } from '@/config/routes.config';
 
 export default function Navigation() {
   const { session } = useSession();
@@ -113,10 +10,9 @@ export default function Navigation() {
     return null;
   }
 
-  // SUPERADMIN sees all menus, other roles see filtered menus
-  const visibleItems = userRole === 'SUPERADMIN' 
-    ? navItems 
-    : navItems.filter((item) => item.roles.includes(userRole));
+  const visibleItems = userRole === 'SUPERADMIN'
+    ? NAV_ITEMS
+    : NAV_ITEMS.filter((item) => item.roles.includes(userRole));
 
   return (
     <nav className="flex flex-col gap-2 py-4">

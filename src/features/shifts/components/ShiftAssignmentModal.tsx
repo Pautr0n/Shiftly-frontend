@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FiX, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
-import { Button } from '../../../components/ui/Button';
-import { Modal } from '../../../components/ui/Modal';
-import { Badge } from '../../../components/ui/Badge';
-import { shiftService } from '../../../services/shift.service';
-import { employeeService } from '../../../services/employee.service';
-import { useSession } from '../../auth/hooks/useSession';
+import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { Badge } from '@/components/ui/Badge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { shiftService } from '@/services/shift.service';
+import { employeeService } from '@/services/employee.service';
+import { useSession } from '@/features/auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
-import type { ShiftInstanceResponseDto } from '../../../types/api.types';
-import { formatDate } from '../../../utils/date.utils';
+import type { ShiftInstanceResponseDto } from '@/types/api.types';
+import { formatDate } from '@/utils/date.utils';
 
 interface ShiftAssignmentModalProps {
   isOpen: boolean;
@@ -27,6 +29,8 @@ export function ShiftAssignmentModal({
   const companyId = session?.companyId;
 
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);
+  const [removeConfirmId, setRemoveConfirmId] = useState<number | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   // Fetch assignments for this shift
   const { data: assignments, refetch: refetchAssignments } = useQuery({
@@ -58,22 +62,8 @@ export function ShiftAssignmentModal({
       setSelectedEmployeeId(null);
       refetchAssignments();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to assign employee');
-    },
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: (assignmentId: number) =>
-      shiftService.removeAssignment(assignmentId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['shift-assignments', shift.id] });
-      queryClient.invalidateQueries({ queryKey: ['shifts'] });
-      toast.success('Assignment removed successfully');
-      refetchAssignments();
-    },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to remove assignment');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to assign employee'));
     },
   });
 
@@ -85,8 +75,8 @@ export function ShiftAssignmentModal({
       toast.success('Assignment confirmed');
       refetchAssignments();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to confirm assignment');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to confirm assignment'));
     },
   });
 
@@ -96,9 +86,22 @@ export function ShiftAssignmentModal({
     }
   };
 
-  const handleRemove = (assignmentId: number) => {
-    if (confirm('Are you sure you want to remove this assignment?')) {
-      removeMutation.mutate(assignmentId);
+  const handleRemoveClick = (assignmentId: number) => setRemoveConfirmId(assignmentId);
+
+  const handleRemoveConfirm = async () => {
+    if (removeConfirmId === null) return;
+    setIsRemoving(true);
+    try {
+      await shiftService.removeAssignment(removeConfirmId);
+      toast.success('Assignment removed successfully');
+      setRemoveConfirmId(null);
+      queryClient.invalidateQueries({ queryKey: ['shift-assignments', shift.id] });
+      queryClient.invalidateQueries({ queryKey: ['shifts'] });
+      refetchAssignments();
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to remove assignment'));
+    } finally {
+      setIsRemoving(false);
     }
   };
 
@@ -115,6 +118,7 @@ export function ShiftAssignmentModal({
 
 
   return (
+    <>
     <Modal
       isOpen={isOpen}
       onClose={onClose}
@@ -225,9 +229,9 @@ export function ShiftAssignmentModal({
                       </Button>
                     )}
                     <button
-                      onClick={() => handleRemove(assignment.id)}
+                      onClick={() => handleRemoveClick(assignment.id)}
                       className="text-red-600 hover:text-red-800"
-                      disabled={removeMutation.isPending}
+                      disabled={isRemoving}
                     >
                       <FiX className="h-4 w-4" />
                     </button>
@@ -239,5 +243,18 @@ export function ShiftAssignmentModal({
         </div>
       </div>
     </Modal>
+
+    <ConfirmDialog
+      isOpen={removeConfirmId !== null}
+      onClose={() => setRemoveConfirmId(null)}
+      onConfirm={handleRemoveConfirm}
+      title="Remove assignment"
+      message="Are you sure you want to remove this assignment?"
+      confirmLabel="Remove"
+      cancelLabel="Cancel"
+      variant="danger"
+      isLoading={isRemoving}
+    />
+    </>
   );
 }

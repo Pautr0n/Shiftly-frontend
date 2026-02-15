@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { FiPlus, FiSearch, FiEdit, FiTrash2, FiCheckCircle, FiXCircle } from 'react-icons/fi';
+import { FiPlus, FiCheckCircle, FiXCircle } from 'react-icons/fi';
 import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
 import { Table } from '../../../components/ui/Table';
 import { Badge } from '../../../components/ui/Badge';
 import { Modal } from '../../../components/ui/Modal';
@@ -13,7 +12,9 @@ import { ActionButton } from '../../../components/ui/ActionButton';
 import { CompanyForm } from '../components/CompanyForm';
 import { companyService } from '../../../services/company.service';
 import type { CompanyResponseDto } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
 
 export function CompanyListPage() {
@@ -22,6 +23,8 @@ export function CompanyListPage() {
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCompany, setEditingCompany] = useState<CompanyResponseDto | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['companies', page, size, search],
@@ -43,15 +46,20 @@ export function CompanyListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this company?')) return;
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
 
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
     try {
-      await companyService.deleteCompany(id);
+      await companyService.deleteCompany(deleteConfirmId);
       toast.success('Company deleted successfully');
+      setDeleteConfirmId(null);
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete company');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete company'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -65,8 +73,8 @@ export function CompanyListPage() {
         toast.success('Company activated successfully');
       }
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to update company status');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to update company status'));
     }
   };
 
@@ -153,7 +161,7 @@ export function CompanyListPage() {
             variant="delete"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(company.id);
+              handleDeleteClick(company.id);
             }}
           />
         </div>
@@ -207,6 +215,18 @@ export function CompanyListPage() {
           onCancel={handleModalClose}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete company"
+        message="Are you sure you want to delete this company? This action cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

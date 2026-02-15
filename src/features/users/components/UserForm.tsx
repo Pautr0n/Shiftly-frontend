@@ -9,6 +9,7 @@ import { Select } from '../../../components/ui/Select';
 import { userService } from '../../../services/user.service';
 import { companyService } from '../../../services/company.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { UserResponseDto, UserRequestDto, Role } from '../../../types/api.types';
 
@@ -129,14 +130,6 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
   const rolesRequiringCompany: Role[] = ['COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'];
   const requiresCompany = rolesRequiringCompany.includes(selectedRole as Role);
 
-  const getErrorMessage = (error: any): string => {
-    const data = error?.response?.data;
-    if (data?.message) return data.message;
-    if (Array.isArray(data?.message)) return data.message.join('. ');
-    if (typeof data === 'string') return data;
-    return 'Failed to create user';
-  };
-
   const createMutation = useMutation({
     mutationFn: (data: UserRequestDto) => userService.createUser(data),
     onSuccess: () => {
@@ -145,8 +138,8 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
       toast.success('User created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(getErrorMessage(error));
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create user'));
     },
   });
 
@@ -159,8 +152,8 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
       toast.success('User updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(getErrorMessage(error));
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update user'));
     },
   });
 

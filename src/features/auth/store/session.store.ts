@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { api, saveTokens, getSession, clearTokens, getAccessToken, getRefreshToken } from '../../../services/api';
-import type { TokenResponse, UserSession } from '../../../services/api';
+import { api, saveTokens, getSession, clearTokens, getAccessToken, getRefreshToken } from '@/services/api';
+import type { TokenResponse, UserSession } from '@/services/api';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 // ============================================================================
 // STORE STATE & ACTIONS
 // ============================================================================
@@ -65,8 +66,8 @@ export const useSessionStore = create<SessionStore>((set) => ({
         isLoading: false,
         error: null,
       });
-    } catch (err: any) {
-      const errorMessage = err?.message || 'Login failed. Please try again.';
+    } catch (err: unknown) {
+      const errorMessage = getApiErrorMessage(err, 'Login failed. Please try again.');
       set({
         session: null,
         isAuthenticated: false,

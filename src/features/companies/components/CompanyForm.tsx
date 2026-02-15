@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { companyService } from '../../../services/company.service';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { CompanyResponseDto, CompanyRequestDto } from '../../../types/api.types';
 
@@ -60,8 +61,8 @@ export function CompanyForm({ company, onSuccess, onCancel }: CompanyFormProps) 
       toast.success('Company created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create company');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create company'));
     },
   });
 
@@ -73,8 +74,8 @@ export function CompanyForm({ company, onSuccess, onCancel }: CompanyFormProps) 
       toast.success('Company updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update company');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update company'));
     },
   });
 

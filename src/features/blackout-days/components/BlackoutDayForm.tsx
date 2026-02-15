@@ -8,6 +8,7 @@ import { Select } from '../../../components/ui/Select';
 import { blackoutDayService } from '../../../services/blackoutDay.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type {
   BlackoutDayResponseDto,
@@ -74,8 +75,8 @@ export function BlackoutDayForm({
       toast.success('Blackout day created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create blackout day');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create blackout day'));
     },
   });
 
@@ -92,8 +93,8 @@ export function BlackoutDayForm({
       toast.success('Blackout day updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update blackout day');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update blackout day'));
     },
   });
 

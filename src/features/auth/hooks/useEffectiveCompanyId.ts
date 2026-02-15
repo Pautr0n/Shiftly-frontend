@@ -1,29 +1,18 @@
 import { useSearchParams } from 'react-router-dom';
-import { useSession } from './useSession';
-import { getSession } from '../../../services/api';
+import { useEffectiveSession } from './useEffectiveSession';
 
 function isSuperAdminRole(role: string | undefined): boolean {
   return String(role ?? '').toUpperCase() === 'SUPERADMIN';
 }
 
-/**
- * For SUPERADMIN: companyId comes from URL search params (?companyId=1).
- * For other roles: companyId comes from session.
- * Returns effectiveCompanyId (number | null), whether to show the company picker (SUPERADMIN with no company selected), and a setter for SUPERADMIN.
- * Uses session from store with fallback to storage (same as ProtectedRoute) so the picker shows correctly before store has hydrated.
- */
 export function useEffectiveCompanyId(): {
   effectiveCompanyId: number | null;
   showCompanyPicker: boolean;
   setCompanyId: (id: number) => void;
   clearCompanyId: () => void;
 } {
-  const { session } = useSession();
+  const { session: effectiveSession } = useEffectiveSession();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  // Use storage fallback so we have session immediately when coming from ProtectedRoute (store may not have hydrated yet)
-  const storageSession = getSession();
-  const effectiveSession = session ?? (storageSession && storageSession.expiresAt > Date.now() ? storageSession : null);
   const isSuperAdmin = isSuperAdminRole(effectiveSession?.role);
 
   const paramCompanyId = searchParams.get('companyId');

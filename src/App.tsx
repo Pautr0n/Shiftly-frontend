@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useSession } from './features/auth/hooks/useSession';
 import { LoginPage } from './features/auth/pages/LoginPage';
+import { ForbiddenPage } from './features/auth/pages/ForbiddenPage';
 import { ProtectedRoute } from './features/auth/components/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 import { EmployeeListPage } from './features/employees/pages/EmployeeListPage';
@@ -19,15 +20,6 @@ import { DashboardPage } from './features/dashboard/pages/DashboardPage';
 import { SettingsPage } from './features/settings/pages/SettingsPage';
 import { AvailabilityListPage } from './features/availability/pages/AvailabilityListPage';
 
-function ForbiddenPage(): React.ReactElement {
-  return (
-    <div>
-      <h1>Forbidden</h1>
-      <p>You do not have permission to access this page.</p>
-    </div>
-  );
-}
-
 function App(): React.ReactElement {
   const { restoreSession } = useSession();
 
@@ -38,10 +30,10 @@ function App(): React.ReactElement {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Login sin layout */}
+        {/* Login without layout */}
         <Route path="/auth/login" element={<LoginPage />} />
 
-        {/* Rutas protegidas con layout */}
+        {/* Protected routes with layout */}
         <Route
           element={
             <ProtectedRoute>

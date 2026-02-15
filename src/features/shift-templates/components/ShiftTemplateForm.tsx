@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -11,6 +11,7 @@ import { locationService } from '../../../services/location.service';
 import { positionService } from '../../../services/position.service';
 import { languageService } from '../../../services/language.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import type {
@@ -25,16 +26,26 @@ const shiftTemplateSchema = z.object({
   requiredEmployees: z.number().min(1, 'Required employees must be at least 1'),
   idealEmployees: z.number().optional(),
   description: z.string().optional(),
+  isActive: z.boolean(),
   requiredPositions: z
     .array(
       z.object({
-        positionId: z.number().min(1, 'Position is required'),
+        positionId: z.number().min(0),
         requiredCount: z.number().min(1, 'Required count must be at least 1'),
         idealCount: z.number().optional(),
       })
     )
     .optional(),
   requiredLanguageIds: z.array(z.number()).optional(),
+  /** Per-language required count: languageId -> count (0 = not required) */
+  requiredLanguageCounts: z
+    .array(
+      z.object({
+        languageId: z.number(),
+        requiredCount: z.number().min(0),
+      })
+    )
+    .optional(),
 });
 
 type ShiftTemplateFormData = z.infer<typeof shiftTemplateSchema>;
@@ -54,8 +65,9 @@ export function ShiftTemplateForm({
   const queryClient = useQueryClient();
   const companyId = session?.companyId;
 
-  const [selectedLanguageIds, setSelectedLanguageIds] = useState<number[]>(
-    shiftTemplate?.requiredLanguages.map((l) => l.id) || []
+  // When editing, requiredLanguages from API are names (string[]) – we resolve to counts when languages load
+  const [requiredLanguageCounts, setRequiredLanguageCounts] = useState<Array<{ languageId: number; requiredCount: number }>>(
+    []
   );
 
   // Fetch locations
@@ -83,6 +95,7 @@ export function ShiftTemplateForm({
     handleSubmit,
     formState: { errors, isSubmitting },
     control,
+    watch,
   } = useForm<ShiftTemplateFormData>({
     resolver: zodResolver(shiftTemplateSchema),
     defaultValues: shiftTemplate
@@ -90,15 +103,18 @@ export function ShiftTemplateForm({
           locationId: shiftTemplate.locationId,
           startTime: shiftTemplate.startTime,
           endTime: shiftTemplate.endTime,
-          requiredEmployees: shiftTemplate.requiredEmployees,
+          requiredEmployees: shiftTemplate.requiredEmployees ?? shiftTemplate.totalRequiredEmployees ?? 1,
           idealEmployees: shiftTemplate.idealEmployees,
           description: shiftTemplate.description || '',
+          isActive: shiftTemplate.isActive ?? true,
           requiredPositions:
-            shiftTemplate.requiredPositions.map((p) => ({
+            shiftTemplate.requiredPositions?.map((p) => ({
               positionId: p.positionId,
               requiredCount: p.requiredCount,
               idealCount: p.idealCount,
-            })) || [],
+            })) ?? [],
+          requiredLanguageIds: [],
+          requiredLanguageCounts: [],
         }
       : {
           locationId: 0,
@@ -107,9 +123,46 @@ export function ShiftTemplateForm({
           requiredEmployees: 1,
           idealEmployees: undefined,
           description: '',
+          isActive: true,
           requiredPositions: [],
+          requiredLanguageIds: [],
+          requiredLanguageCounts: [],
         },
   });
+
+  const watchedPositions = watch('requiredPositions') ?? [];
+
+  // When editing, init language counts from template (API returns language names; we set count 1 for each)
+  useEffect(() => {
+    if (!shiftTemplate?.requiredLanguages?.length || !languages?.length) return;
+    const counts = languages
+      .filter((l) => shiftTemplate.requiredLanguages.includes(l.name))
+      .map((l) => ({ languageId: l.id, requiredCount: 1 }));
+    if (counts.length) setRequiredLanguageCounts(counts);
+  }, [shiftTemplate?.id, shiftTemplate?.requiredLanguages, languages]);
+
+  // For position dropdown: exclude positions already selected in other rows
+  const getPositionOptionsForIndex = (index: number) => {
+    if (!positions?.length) return [];
+    const selectedElsewhere = watchedPositions
+      .map((row, i) => (i !== index && row?.positionId ? row.positionId : null))
+      .filter((id): id is number => id != null);
+    const currentId = watchedPositions[index]?.positionId;
+    return positions.filter(
+      (p) => p.id === currentId || !selectedElsewhere.includes(p.id)
+    );
+  };
+
+  const setLanguageCount = (languageId: number, requiredCount: number) => {
+    setRequiredLanguageCounts((prev) => {
+      const rest = prev.filter((r) => r.languageId !== languageId);
+      if (requiredCount <= 0) return rest;
+      return [...rest, { languageId, requiredCount }];
+    });
+  };
+
+  const getLanguageCount = (languageId: number) =>
+    requiredLanguageCounts.find((r) => r.languageId === languageId)?.requiredCount ?? 0;
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -124,8 +177,8 @@ export function ShiftTemplateForm({
       toast.success('Shift template created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create shift template');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create shift template'));
     },
   });
 
@@ -142,12 +195,18 @@ export function ShiftTemplateForm({
       toast.success('Shift template updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update shift template');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update shift template'));
     },
   });
 
   const onSubmit = (data: ShiftTemplateFormData) => {
+    const languageIdsWithCount = requiredLanguageCounts.filter((r) => r.requiredCount > 0);
+    const validPositions = (data.requiredPositions || []).filter((p) => p.positionId > 0);
+    if (validPositions.length === 0) {
+      toast.error('Add at least one position requirement.');
+      return;
+    }
     const payload: ShiftTemplateRequestDto = {
       locationId: data.locationId,
       startTime: data.startTime,
@@ -155,8 +214,9 @@ export function ShiftTemplateForm({
       requiredEmployees: data.requiredEmployees,
       idealEmployees: data.idealEmployees,
       description: data.description || undefined,
-      requiredPositions: data.requiredPositions || [],
-      requiredLanguageIds: selectedLanguageIds,
+      requiredPositions: validPositions,
+      requiredLanguageIds: languageIdsWithCount.map((r) => r.languageId),
+      isActive: data.isActive,
     };
 
     if (shiftTemplate?.id) {
@@ -164,14 +224,6 @@ export function ShiftTemplateForm({
     } else {
       createMutation.mutate(payload);
     }
-  };
-
-  const handleLanguageToggle = (languageId: number) => {
-    setSelectedLanguageIds((prev) =>
-      prev.includes(languageId)
-        ? prev.filter((id) => id !== languageId)
-        : [...prev, languageId]
-    );
   };
 
   if (!companyId) {
@@ -234,6 +286,16 @@ export function ShiftTemplateForm({
         placeholder="Optional description for this shift template"
       />
 
+      {/* Active: default true when creating; when editing, can be unchecked to deactivate */}
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          {...register('isActive')}
+          className="rounded border-gray-300 text-accent focus:ring-accent"
+        />
+        <span className="text-sm font-medium text-gray-700">Active</span>
+      </label>
+
       {/* Required Positions */}
       <div>
         <div className="flex items-center justify-between mb-2">
@@ -266,9 +328,13 @@ export function ShiftTemplateForm({
               <div className="flex-1 grid grid-cols-3 gap-2">
                 <Select
                   label="Position"
-                  options={
-                    positions?.map((p) => ({ value: p.id, label: p.name })) || []
-                  }
+                  options={[
+                    { value: 0, label: 'Select position...' },
+                    ...getPositionOptionsForIndex(index).map((p) => ({
+                      value: p.id,
+                      label: p.name,
+                    })),
+                  ]}
                   {...register(`requiredPositions.${index}.positionId`, {
                     valueAsNumber: true,
                   })}
@@ -314,25 +380,33 @@ export function ShiftTemplateForm({
         </div>
       </div>
 
-      {/* Required Languages */}
+      {/* Required Languages: how many employees speaking this language are required */}
       {languages && languages.length > 0 && (
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Required Languages
+            Required languages (employees needed per language)
           </label>
-          <div className="space-y-2 max-h-32 overflow-y-auto border border-gray-300 rounded-md p-2">
+          <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-300 rounded-md p-2">
             {languages.map((language) => (
-              <label key={language.id} className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={selectedLanguageIds.includes(language.id)}
-                  onChange={() => handleLanguageToggle(language.id)}
-                  className="mr-2"
-                />
-                <span className="text-sm">
+              <div
+                key={language.id}
+                className="flex items-center gap-3"
+              >
+                <span className="text-sm w-32 shrink-0">
                   {language.name} ({language.code})
                 </span>
-              </label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={getLanguageCount(language.id)}
+                  onChange={(e) => {
+                    const v = e.target.valueAsNumber;
+                    setLanguageCount(language.id, Number.isNaN(v) ? 0 : Math.max(0, v));
+                  }}
+                  placeholder="0"
+                />
+                <span className="text-xs text-gray-500">required</span>
+              </div>
             ))}
           </div>
         </div>

@@ -8,6 +8,7 @@ import { Select } from '../../../components/ui/Select';
 import { specialOpeningHoursService } from '../../../services/specialOpeningHours.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type {
   SpecialOpeningHoursResponseDto,
@@ -83,9 +84,9 @@ export function SpecialOpeningHoursForm({
       toast.success('Special opening hours created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(
-        error?.response?.data?.message || 'Failed to create special opening hours'
+        getApiErrorMessage(error, 'Failed to create special opening hours')
       );
     },
   });
@@ -103,9 +104,9 @@ export function SpecialOpeningHoursForm({
       toast.success('Special opening hours updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(
-        error?.response?.data?.message || 'Failed to update special opening hours'
+        getApiErrorMessage(error, 'Failed to update special opening hours')
       );
     },
   });

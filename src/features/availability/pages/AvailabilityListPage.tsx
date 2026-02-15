@@ -15,9 +15,11 @@ import { availabilityService } from '../../../services/availability.service';
 import { useSession } from '../../auth/hooks/useSession';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { AvailabilityResponseDto, AvailabilityType } from '../../../types/api.types';
-import { LAYOUT_SPACING } from '../../../utils/constants';
+import { LAYOUT_SPACING } from '@/utils/constants';
+import { getApiErrorMessage } from '@/utils/errorUtils';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import toast from 'react-hot-toast';
-import { formatDate } from '../../../utils/date.utils';
+import { formatDate } from '@/utils/date.utils';
 
 const typeColors: Record<AvailabilityType, 'success' | 'warning' | 'danger' | 'info'> = {
   AVAILABLE: 'success',
@@ -39,6 +41,8 @@ export function AvailabilityListPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAvailability, setEditingAvailability] =
     useState<AvailabilityResponseDto | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['availability', page, size, search, companyId],
@@ -70,15 +74,20 @@ export function AvailabilityListPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this availability entry?')) return;
+  const handleDeleteClick = (id: number) => setDeleteConfirmId(id);
 
+  const handleDeleteConfirm = async () => {
+    if (deleteConfirmId === null) return;
+    setIsDeleting(true);
     try {
-      await availabilityService.deleteAvailability(id);
+      await availabilityService.deleteAvailability(deleteConfirmId);
       toast.success('Availability deleted successfully');
+      setDeleteConfirmId(null);
       refetch();
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to delete availability');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete availability'));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -136,7 +145,7 @@ export function AvailabilityListPage() {
             variant="delete"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(avail.id);
+              handleDeleteClick(avail.id);
             }}
           />
         </div>
@@ -217,6 +226,18 @@ export function AvailabilityListPage() {
           onCancel={handleModalClose}
         />
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteConfirmId !== null}
+        onClose={() => setDeleteConfirmId(null)}
+        onConfirm={handleDeleteConfirm}
+        title="Delete availability"
+        message="Are you sure you want to delete this availability entry?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="danger"
+        isLoading={isDeleting}
+      />
     </div>
   );
 }

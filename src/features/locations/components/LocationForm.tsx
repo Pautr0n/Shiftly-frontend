@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { locationService } from '../../../services/location.service';
 import { companyService } from '../../../services/company.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { LocationResponseDto, LocationRequestDto } from '../../../types/api.types';
 
@@ -32,7 +32,7 @@ interface LocationFormProps {
   onSubmittingChange?: (isSubmitting: boolean) => void;
 }
 
-export function LocationForm({ location, onSuccess, onCancel, formId = 'location-form', onSubmittingChange }: LocationFormProps) {
+export function LocationForm({ location, onSuccess, onCancel: _onCancel, formId = 'location-form', onSubmittingChange }: LocationFormProps) {
   const { session } = useSession();
   const queryClient = useQueryClient();
   const userCompanyId = session?.companyId;
@@ -57,15 +57,15 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
           name: location.name,
           address: location.address,
           companyId: location.companyId,
-          openDaysOfWeek: location.openDaysOfWeek ?? [],
-          firstDayOfWeek: location.firstDayOfWeek || '',
+          openDaysOfWeek: (location.openDaysOfWeek ?? []) as LocationFormData['openDaysOfWeek'],
+          firstDayOfWeek: (location.firstDayOfWeek || '') as LocationFormData['firstDayOfWeek'],
         }
       : {
           name: '',
           address: '',
           companyId: userCompanyId || 0,
-          openDaysOfWeek: [],
-          firstDayOfWeek: '',
+          openDaysOfWeek: [] as LocationFormData['openDaysOfWeek'],
+          firstDayOfWeek: '' as LocationFormData['firstDayOfWeek'],
         },
   });
 
@@ -78,8 +78,8 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
       toast.success('Location created successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create location');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create location'));
     },
   });
 
@@ -91,8 +91,8 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
       toast.success('Location updated successfully');
       onSuccess();
     },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update location');
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update location'));
     },
   });
 
@@ -127,7 +127,7 @@ export function LocationForm({ location, onSuccess, onCancel, formId = 'location
   }, [isSubmitting, onSubmittingChange]);
 
   return (
-    <form id={formId} onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+    <form id={formId} onSubmit={handleSubmit(onSubmit as SubmitHandler<LocationFormData>)} className="flex flex-col gap-5">
       {session?.role === 'SUPERADMIN' && (
         <Select
           label="Company *"

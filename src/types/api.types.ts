@@ -6,6 +6,32 @@ export type Role =
   | 'READONLYMANAGER'
   | 'EMPLOYEE';
 
+export interface TokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  userId: number;
+  username: string;
+  role: Role;
+  companyId: number | null;
+}
+
+export interface UserSession {
+  userId: number;
+  username: string;
+  role: Role;
+  companyId: number | null;
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: number;
+}
+
+export interface ApiError {
+  statusCode: number;
+  message: string;
+  errorCode?: string;
+  timestamp?: string;
+}
+
 export interface PaginatedResponse<T> {
   content: T[];
   totalElements: number;
@@ -162,7 +188,9 @@ export interface ShiftTemplateResponseDto {
   locationName: string;
   startTime: string;
   endTime: string;
-  requiredEmployees: number;
+  /** Total required employees (backend may send as totalRequiredEmployees) */
+  requiredEmployees?: number;
+  totalRequiredEmployees?: number;
   idealEmployees?: number;
   description?: string;
   requiredPositions: Array<{
@@ -171,11 +199,7 @@ export interface ShiftTemplateResponseDto {
     requiredCount: number;
     idealCount?: number;
   }>;
-  requiredLanguages: Array<{
-    id: number;
-    name: string;
-    code: string;
-  }>;
+  requiredLanguages: string[];
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -193,7 +217,10 @@ export interface ShiftTemplateRequestDto {
     requiredCount: number;
     idealCount?: number;
   }>;
-  requiredLanguageIds: number[];
+  requiredLanguageIds?: number[];
+  /** When provided, specifies required count per language (languageId -> requiredCount). Overrides requiredLanguageIds if present. */
+  requiredLanguageCounts?: Array<{ languageId: number; requiredCount: number }>;
+  isActive: boolean;
 }
 
 // Shift Instance types
