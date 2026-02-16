@@ -1,73 +1,216 @@
-# React + TypeScript + Vite
+# 🚀 Shifterizator Frontend - Multi-Business Schedule Management UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+📄 **Description - App Statement**
 
-Currently, two official plugins are available:
+Shifterizator Frontend is the web application interface for the Shifterizator automatic multi-business schedule generator. Built with React and TypeScript, it provides an intuitive UI for managing companies, employees, shifts, availability, and schedules across multiple business locations. The frontend consumes the Shifterizator backend REST API and supports the full role-based access control hierarchy (super administrators, company administrators, shift managers, read-only managers, and employees).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Key features include:
+- Calendar views for shifts and schedules (FullCalendar)
+- Drag-and-drop shift assignment and reordering
+- Employee availability and preference management
+- Shift assignment confirmation workflow
+- In-app notifications for shift assignments
+- Role-based UI rendering and navigation
+- JWT-based authentication with token refresh
+- Responsive layout with Tailwind CSS
+- Form validation with React Hook Form and Zod
+- Data export (Excel/XLSX support)
+- Charts and dashboards (Recharts)
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+💻 **Technologies Used**
 
-## Expanding the ESLint configuration
+- **React 19** - UI library
+- **TypeScript** - Type-safe JavaScript
+- **Vite 7** - Build tool and dev server
+- **React Router 7** - Client-side routing
+- **TanStack React Query** - Server state management and caching
+- **Axios** - HTTP client for API requests
+- **Zustand** - Client-side state management
+- **React Hook Form** - Form handling
+- **Zod** - Schema validation
+- **FullCalendar** - Calendar and scheduling views
+- **@dnd-kit** - Drag-and-drop (shift assignments, reordering)
+- **Tailwind CSS 4** - Utility-first CSS framework
+- **Recharts** - Charts and visualizations
+- **date-fns** - Date utilities
+- **xlsx** - Excel export
+- **React Hot Toast** - Toast notifications
+- **ESLint & Prettier** - Linting and formatting
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+📋 **Requirements**
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Node.js 20+** (LTS recommended)
+- **npm** or **yarn** or **pnpm**
+- **Shifterizator Backend** - Running API (default: `http://localhost:8080/api`)
+- **Git** (for cloning the repository)
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+---
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+🛠️ **Installation**
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. **Clone this repository:**
+   ```bash
+   git clone https://github.com/username/shifterizator-frontend.git
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+2. **Navigate to the project directory:**
+   ```bash
+   cd shifterizator-frontend
+   ```
+
+3. **Set up environment:**
+   
+   Copy `.env.example` to `.env` and configure the API base URL:
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit `.env` and set `VITE_API_BASE_URL` to your backend API URL (default: `http://localhost:8080/api`).
+
+4. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+   Or with yarn:
+   ```bash
+   yarn install
+   ```
+   Or with pnpm:
+   ```bash
+   pnpm install
+   ```
+
+---
+
+▶️ **Execution**
+
+1. **Development mode:**
+   ```bash
+   npm run dev
+   ```
+   Or:
+   ```bash
+   yarn dev
+   ```
+   Or:
+   ```bash
+   pnpm dev
+   ```
+
+   The application will start on `http://localhost:5173` (or the next available port).
+
+2. **Linting:**
+   ```bash
+   npm run lint
+   ```
+
+3. **Production build:**
+   ```bash
+   npm run build
+   ```
+
+4. **Preview production build locally:**
+   ```bash
+   npm run preview
+   ```
+
+5. **Default login credentials (when using seeded backend):**
+   When the backend runs with `dev` or `test` profile, you can log in with:
+   - **SUPERADMIN**: `superadmin` / `SuperAdmin1!`
+   - **COMPANYADMIN**: `admin` / `Admin123!`
+   - **SHIFTMANAGER**: `manager` / `Manager123!`
+   - **EMPLOYEE**: `employee` / `Employee123!`
+
+---
+
+🌐 **Deployment**
+
+1. **Configure environment variables:**
+   - `VITE_API_BASE_URL` - Backend API base URL (e.g. `https://api.example.com/api`)
+   - `VITE_ENV` - Environment label (e.g. `production`)
+
+2. **Build the application:**
+   ```bash
+   npm run build
+   ```
+   This creates optimized static files in the `dist/` directory.
+
+3. **Deploy the `dist/` folder:**
+   Serve the contents of `dist/` with any static file server (e.g. Nginx, Apache, Vercel, Netlify, GitHub Pages).
+
+4. **Using Docker (alternative):**
+   ```dockerfile
+   FROM node:20-alpine AS build
+   WORKDIR /app
+   COPY package*.json ./
+   RUN npm ci
+   COPY . .
+   RUN npm run build
+
+   FROM nginx:alpine
+   COPY --from=build /app/dist /usr/share/nginx/html
+   EXPOSE 80
+   CMD ["nginx", "-g", "daemon off;"]
+   ```
+
+---
+
+🤝 **Contributions**
+
+Contributions are welcome! Please follow these steps to contribute:
+
+1. **Fork the repository**
+
+2. **Create a new branch:**
+   ```bash
+   git checkout -b feature/NewFeature
+   ```
+
+3. **Make your changes and commit them:**
+   ```bash
+   git add .
+   git commit -m 'Add New Feature'
+   ```
+
+4. **Push changes to your branch:**
+   ```bash
+   git push origin feature/NewFeature
+   ```
+
+5. **Create a pull request**
+
+**Guidelines:**
+- Follow the existing code style and conventions
+- Use TypeScript strictly
+- Run `npm run lint` and fix any issues
+- Update documentation as needed
+- Ensure the application builds successfully (`npm run build`)
+
+---
+
+## 📚 Additional Resources
+
+- **Shifterizator Backend** - [shifterizator-backend](https://github.com/username/shifterizator-backend) - REST API and core logic
+- **Backend Swagger UI** - Interactive API docs at `http://localhost:8080/swagger-ui.html` when running backend with dev/test profile
+
+---
+
+## 🔐 Security
+
+This frontend uses JWT-based authentication and communicates with the Shifterizator backend. Tokens are stored in memory/local storage and sent with each API request. Access is controlled by the backend's role-based access control (RBAC):
+
+- **SUPERADMIN** → Full system access
+- **COMPANYADMIN** → Company-level access
+- **SHIFTMANAGER** → Location-level access
+- **READONLYMANAGER** → Read-only location access
+- **EMPLOYEE** → Self-service access
+
+---
+
+## 📝 License
+
+See the [LICENSE](LICENSE) file for details.
