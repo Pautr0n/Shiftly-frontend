@@ -13,6 +13,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { shiftService } from '../../../services/shift.service';
 import { locationService } from '../../../services/location.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { ShiftInstanceResponseDto } from '../../../types/api.types';
 import toast from 'react-hot-toast';
@@ -67,6 +68,7 @@ function requirementsSummary(shift: ShiftInstanceResponseDto): string {
 
 export function ShiftListPage() {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const queryClient = useQueryClient();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId;
@@ -191,20 +193,24 @@ export function ShiftListPage() {
   };
 
   const columns = [
-    {
-      key: 'select',
-      header: '',
-      render: (shift: ShiftInstanceResponseDto) => (
-        <input
-          type="checkbox"
-          checked={selectedIds.includes(shift.id)}
-          onChange={() => toggleSelectOne(shift.id)}
-          onClick={(e) => e.stopPropagation()}
-          aria-label={`Select shift ${shift.id}`}
-          className="h-4 w-4 rounded border-gray-300"
-        />
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'select',
+            header: '',
+            render: (shift: ShiftInstanceResponseDto) => (
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(shift.id)}
+                onChange={() => toggleSelectOne(shift.id)}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Select shift ${shift.id}`}
+                className="h-4 w-4 rounded border-gray-300"
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: 'date',
       header: 'Date',
@@ -282,35 +288,39 @@ export function ShiftListPage() {
         return <Badge variant={variant}>{label}</Badge>;
       },
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (shift: ShiftInstanceResponseDto) => (
-        <div className="flex items-center gap-2">
-          <ActionButton
-            variant="assign"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleAssign(shift);
-            }}
-          />
-          <ActionButton
-            variant="edit"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(shift);
-            }}
-          />
-          <ActionButton
-            variant="delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(shift.id);
-            }}
-          />
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (shift: ShiftInstanceResponseDto) => (
+              <div className="flex items-center gap-2">
+                <ActionButton
+                  variant="assign"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAssign(shift);
+                  }}
+                />
+                <ActionButton
+                  variant="edit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(shift);
+                  }}
+                />
+                <ActionButton
+                  variant="delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(shift.id);
+                  }}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (showCompanyPicker) {
@@ -345,19 +355,21 @@ export function ShiftListPage() {
             </Button>
           )}
         </div>
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => setIsScheduleRangeModalOpen(true)}
-          >
-            <FiCalendar className="mr-2 h-4 w-4" />
-            Schedule range
-          </Button>
-          <Button onClick={handleCreate}>
-            <FiPlus className="mr-2 h-4 w-4" />
-            Create Shift
-          </Button>
-        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => setIsScheduleRangeModalOpen(true)}
+            >
+              <FiCalendar className="mr-2 h-4 w-4" />
+              Schedule range
+            </Button>
+            <Button onClick={handleCreate}>
+              <FiPlus className="mr-2 h-4 w-4" />
+              Create Shift
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Filters */}
@@ -413,7 +425,7 @@ export function ShiftListPage() {
         <LoadingSpinner message="Loading shifts..." />
       ) : (
         <div className={LAYOUT_SPACING.dataContainerMt}>
-          {(data?.content?.length ?? 0) > 0 && (
+          {canEdit && (data?.content?.length ?? 0) > 0 && (
             <div className="flex flex-wrap items-center gap-4 mb-3">
               <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                 <input

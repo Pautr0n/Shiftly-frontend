@@ -13,6 +13,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { BlackoutDayForm } from '../components/BlackoutDayForm';
 import { blackoutDayService } from '../../../services/blackoutDay.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { BlackoutDayResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -23,6 +24,7 @@ import { formatDate } from '@/utils/date.utils';
 
 export function BlackoutDayListPage() {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId;
 
@@ -120,28 +122,32 @@ export function BlackoutDayListPage() {
         </Badge>
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (day: BlackoutDayResponseDto) => (
-        <div className="flex items-center gap-2">
-          <ActionButton
-            variant="edit"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(day);
-            }}
-          />
-          <ActionButton
-            variant="delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(day.id);
-            }}
-          />
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (day: BlackoutDayResponseDto) => (
+              <div className="flex items-center gap-2">
+                <ActionButton
+                  variant="edit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(day);
+                  }}
+                />
+                <ActionButton
+                  variant="delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(day.id);
+                  }}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (showCompanyPicker) {
@@ -182,10 +188,12 @@ export function BlackoutDayListPage() {
           placeholder="Search by date, location, or reason..."
           className="flex-1 min-w-0"
         />
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Blackout Day
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Blackout Day
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

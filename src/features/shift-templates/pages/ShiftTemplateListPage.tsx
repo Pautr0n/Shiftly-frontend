@@ -13,6 +13,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { ShiftTemplateForm } from '../components/ShiftTemplateForm';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { ShiftTemplateResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -23,6 +24,7 @@ import { formatTime } from '@/utils/date.utils';
 
 export function ShiftTemplateListPage() {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId;
 
@@ -187,46 +189,50 @@ export function ShiftTemplateListPage() {
         </Badge>
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (template: ShiftTemplateResponseDto) => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleToggleActive(template);
-            }}
-            className={`${
-              template.isActive
-                ? 'text-orange-600 hover:text-orange-800'
-                : 'text-green-600 hover:text-green-800'
-            }`}
-            title={template.isActive ? 'Deactivate' : 'Activate'}
-          >
-            {template.isActive ? (
-              <FiXCircle className="h-4 w-4" />
-            ) : (
-              <FiCheckCircle className="h-4 w-4" />
-            )}
-          </button>
-          <ActionButton
-            variant="edit"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(template);
-            }}
-          />
-          <ActionButton
-            variant="delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(template.id);
-            }}
-          />
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (template: ShiftTemplateResponseDto) => (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleToggleActive(template);
+                  }}
+                  className={`${
+                    template.isActive
+                      ? 'text-orange-600 hover:text-orange-800'
+                      : 'text-green-600 hover:text-green-800'
+                  }`}
+                  title={template.isActive ? 'Deactivate' : 'Activate'}
+                >
+                  {template.isActive ? (
+                    <FiXCircle className="h-4 w-4" />
+                  ) : (
+                    <FiCheckCircle className="h-4 w-4" />
+                  )}
+                </button>
+                <ActionButton
+                  variant="edit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(template);
+                  }}
+                />
+                <ActionButton
+                  variant="delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(template.id);
+                  }}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -248,10 +254,12 @@ export function ShiftTemplateListPage() {
           placeholder="Search by location or description..."
           className="flex-1 min-w-0"
         />
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Template
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Template
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

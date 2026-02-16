@@ -15,6 +15,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { EmployeeForm } from '../components/EmployeeForm';
 import { employeeService } from '../../../services/employee.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { EmployeeResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -25,6 +26,7 @@ import toast from 'react-hot-toast';
 export function EmployeeListPage() {
   const navigate = useNavigate();
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId ?? session?.companyId ?? undefined;
 
@@ -155,28 +157,32 @@ export function EmployeeListPage() {
           <span className="text-gray-400">-</span>
         ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (employee: EmployeeResponseDto) => (
-        <div className="flex items-center gap-2">
-          <ActionButton
-            variant="edit"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(employee);
-            }}
-          />
-          <ActionButton
-            variant="delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(employee.id!);
-            }}
-          />
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (employee: EmployeeResponseDto) => (
+              <div className="flex items-center gap-2">
+                <ActionButton
+                  variant="edit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(employee);
+                  }}
+                />
+                <ActionButton
+                  variant="delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(employee.id!);
+                  }}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (showCompanyPicker) {
@@ -215,10 +221,12 @@ export function EmployeeListPage() {
           placeholder="Search by name or email..."
           className="flex-1 min-w-0"
         />
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Employee
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Employee
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

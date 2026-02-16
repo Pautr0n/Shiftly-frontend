@@ -13,6 +13,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { AvailabilityForm } from '../components/AvailabilityForm';
 import { availabilityService } from '../../../services/availability.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { AvailabilityResponseDto, AvailabilityType } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -32,6 +33,7 @@ const typeColors: Record<AvailabilityType, 'success' | 'warning' | 'danger' | 'i
 
 export function AvailabilityListPage() {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId;
 
@@ -129,28 +131,32 @@ export function AvailabilityListPage() {
         <div>{formatDate(avail.endDate)}</div>
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (avail: AvailabilityResponseDto) => (
-        <div className="flex items-center gap-2">
-          <ActionButton
-            variant="edit"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(avail);
-            }}
-          />
-          <ActionButton
-            variant="delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(avail.id);
-            }}
-          />
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (avail: AvailabilityResponseDto) => (
+              <div className="flex items-center gap-2">
+                <ActionButton
+                  variant="edit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(avail);
+                  }}
+                />
+                <ActionButton
+                  variant="delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(avail.id);
+                  }}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (showCompanyPicker) {
@@ -191,10 +197,12 @@ export function AvailabilityListPage() {
           placeholder="Search by employee, type, or date..."
           className="flex-1 min-w-0"
         />
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Availability
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Availability
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

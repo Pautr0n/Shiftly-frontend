@@ -13,6 +13,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { SpecialOpeningHoursForm } from '../components/SpecialOpeningHoursForm';
 import { specialOpeningHoursService } from '../../../services/specialOpeningHours.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { SpecialOpeningHoursResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -23,6 +24,7 @@ import { formatDate, formatTime } from '@/utils/date.utils';
 
 export function SpecialOpeningHoursListPage() {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId;
 
@@ -129,28 +131,32 @@ export function SpecialOpeningHoursListPage() {
         </Badge>
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (hours: SpecialOpeningHoursResponseDto) => (
-        <div className="flex items-center gap-2">
-          <ActionButton
-            variant="edit"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(hours);
-            }}
-          />
-          <ActionButton
-            variant="delete"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(hours.id);
-            }}
-          />
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (hours: SpecialOpeningHoursResponseDto) => (
+              <div className="flex items-center gap-2">
+                <ActionButton
+                  variant="edit"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(hours);
+                  }}
+                />
+                <ActionButton
+                  variant="delete"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(hours.id);
+                  }}
+                />
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (showCompanyPicker) {
@@ -191,10 +197,12 @@ export function SpecialOpeningHoursListPage() {
           placeholder="Search by date, location, or reason..."
           className="flex-1 min-w-0"
         />
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Special Hours
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Special Hours
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

@@ -11,6 +11,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { LanguageForm } from '../components/LanguageForm';
 import { languageService } from '../../../services/language.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '../../auth/hooks/useEffectiveCompanyId';
 import type { LanguageResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -20,6 +21,7 @@ import toast from 'react-hot-toast';
 
 export function LanguageListPage() {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const companyId = effectiveCompanyId;
 
@@ -91,32 +93,36 @@ export function LanguageListPage() {
         <div className="font-medium">{language.name}</div>
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (language: LanguageResponseDto) => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(language);
-            }}
-            className="text-blue-600 hover:text-blue-800"
-          >
-            <FiEdit className="h-4 w-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(language.id);
-            }}
-            className="text-red-600 hover:text-red-800"
-          >
-            <FiTrash2 className="h-4 w-4" />
-          </button>
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (language: LanguageResponseDto) => (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(language);
+                  }}
+                  className="text-blue-600 hover:text-blue-800"
+                >
+                  <FiEdit className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(language.id);
+                  }}
+                  className="text-red-600 hover:text-red-800"
+                >
+                  <FiTrash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   if (showCompanyPicker) {
@@ -150,10 +156,12 @@ export function LanguageListPage() {
             className="pl-10"
           />
         </div>
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Language
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Language
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

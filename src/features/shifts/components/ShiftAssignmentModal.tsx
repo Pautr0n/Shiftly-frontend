@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { shiftService } from '@/services/shift.service';
 import { employeeService } from '@/services/employee.service';
 import { useSession } from '@/features/auth/hooks/useSession';
+import { useCanEdit } from '@/features/auth/hooks/useCanEdit';
 import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { ShiftInstanceResponseDto } from '@/types/api.types';
@@ -25,6 +26,7 @@ export function ShiftAssignmentModal({
   shift,
 }: ShiftAssignmentModalProps) {
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const queryClient = useQueryClient();
   const companyId = session?.companyId;
 
@@ -182,32 +184,34 @@ export function ShiftAssignmentModal({
         )}
 
         {/* Assign New Employee */}
-        <div className="border-t pt-4">
-          <h3 className="text-sm font-medium mb-2">Assign Employee</h3>
-          <div className="flex gap-2">
-            <select
-              value={selectedEmployeeId || ''}
-              onChange={(e) =>
-                setSelectedEmployeeId(e.target.value ? Number(e.target.value) : null)
-              }
-              className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm"
-            >
-              <option value="">Select employee...</option>
-              {availableEmployees.map((emp) => (
-                <option key={emp.id} value={emp.id}>
-                  {emp.name} {emp.surname}
-                </option>
-              ))}
-            </select>
-            <Button
-              onClick={handleAssign}
-              disabled={!selectedEmployeeId || assignMutation.isPending}
-              isLoading={assignMutation.isPending}
-            >
-              Assign
-            </Button>
+        {canEdit && (
+          <div className="border-t pt-4">
+            <h3 className="text-sm font-medium mb-2">Assign Employee</h3>
+            <div className="flex gap-2">
+              <select
+                value={selectedEmployeeId || ''}
+                onChange={(e) =>
+                  setSelectedEmployeeId(e.target.value ? Number(e.target.value) : null)
+                }
+                className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm"
+              >
+                <option value="">Select employee...</option>
+                {availableEmployees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.name} {emp.surname}
+                  </option>
+                ))}
+              </select>
+              <Button
+                onClick={handleAssign}
+                disabled={!selectedEmployeeId || assignMutation.isPending}
+                isLoading={assignMutation.isPending}
+              >
+                Assign
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Current Assignments */}
         <div className="border-t pt-4">
@@ -252,7 +256,7 @@ export function ShiftAssignmentModal({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    {!assignment.isConfirmed && (
+                    {!assignment.isConfirmed && canEdit && (
                       <Button
                         size="sm"
                         variant="secondary"
@@ -262,13 +266,15 @@ export function ShiftAssignmentModal({
                         Confirm
                       </Button>
                     )}
-                    <button
-                      onClick={() => handleRemoveClick(assignment.id)}
-                      className="text-red-600 hover:text-red-800"
-                      disabled={isRemoving}
-                    >
-                      <FiX className="h-4 w-4" />
-                    </button>
+                    {canEdit && (
+                      <button
+                        onClick={() => handleRemoveClick(assignment.id)}
+                        className="text-red-600 hover:text-red-800"
+                        disabled={isRemoving}
+                      >
+                        <FiX className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

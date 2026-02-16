@@ -12,6 +12,7 @@ import {
   FiSettings,
   FiLayers,
   FiCheckCircle,
+  FiClipboard,
 } from 'react-icons/fi';
 import type { Role } from '@/types/api.types';
 
@@ -24,6 +25,7 @@ export const ROUTE_ROLES: Record<string, Role[]> = {
   '/positions': ['SUPERADMIN', 'COMPANYADMIN'],
   '/users': ['SUPERADMIN', 'COMPANYADMIN'],
   '/shifts': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
+  '/planning': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'READONLYMANAGER', 'EMPLOYEE'],
   '/availability': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER', 'EMPLOYEE'],
   '/shift-templates': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
   '/blackout-days': ['SUPERADMIN', 'COMPANYADMIN', 'SHIFTMANAGER'],
@@ -47,6 +49,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { to: '/positions', label: 'Positions', icon: FiBriefcase, roles: ROUTE_ROLES['/positions']! },
   { to: '/users', label: 'Users', icon: FiUser, roles: ROUTE_ROLES['/users']! },
   { to: '/shifts', label: 'Shifts', icon: FiCalendar, roles: ROUTE_ROLES['/shifts']! },
+  { to: '/planning', label: 'Planning', icon: FiClipboard, roles: ROUTE_ROLES['/planning']! },
   { to: '/availability', label: 'Availability', icon: FiCheckCircle, roles: ROUTE_ROLES['/availability']! },
   { to: '/shift-templates', label: 'Shift Templates', icon: FiFileText, roles: ROUTE_ROLES['/shift-templates']! },
   { to: '/blackout-days', label: 'Blackout Days', icon: FiXCircle, roles: ROUTE_ROLES['/blackout-days']! },

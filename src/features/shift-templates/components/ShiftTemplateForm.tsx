@@ -88,41 +88,53 @@ export function ShiftTemplateForm({
     queryFn: () => languageService.getAllLanguages(),
   });
 
+  const getDefaultValues = (template: ShiftTemplateResponseDto | undefined): ShiftTemplateFormData => {
+    if (template) {
+      return {
+        locationId: template.locationId,
+        startTime: template.startTime,
+        endTime: template.endTime,
+        description: template.description || '',
+        isActive: template.isActive ?? true,
+        requiredPositions:
+          template.requiredPositions?.map((p) => ({
+            positionId: p.positionId,
+            requiredCount: p.requiredCount,
+            idealCount: p.idealCount,
+          })) ?? [],
+        requiredLanguageIds: [],
+        requiredLanguageCounts: [],
+      };
+    }
+    return {
+      locationId: 0,
+      startTime: '09:00',
+      endTime: '17:00',
+      description: '',
+      isActive: true,
+      requiredPositions: [],
+      requiredLanguageIds: [],
+      requiredLanguageCounts: [],
+    };
+  };
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
     control,
     watch,
+    reset,
   } = useForm<ShiftTemplateFormData>({
     resolver: zodResolver(shiftTemplateSchema),
-    defaultValues: shiftTemplate
-      ? {
-          locationId: shiftTemplate.locationId,
-          startTime: shiftTemplate.startTime,
-          endTime: shiftTemplate.endTime,
-          description: shiftTemplate.description || '',
-          isActive: shiftTemplate.isActive ?? true,
-          requiredPositions:
-            shiftTemplate.requiredPositions?.map((p) => ({
-              positionId: p.positionId,
-              requiredCount: p.requiredCount,
-              idealCount: p.idealCount,
-            })) ?? [],
-          requiredLanguageIds: [],
-          requiredLanguageCounts: [],
-        }
-      : {
-          locationId: 0,
-          startTime: '09:00',
-          endTime: '17:00',
-          description: '',
-          isActive: true,
-          requiredPositions: [],
-          requiredLanguageIds: [],
-          requiredLanguageCounts: [],
-        },
+    defaultValues: getDefaultValues(shiftTemplate),
   });
+
+  // When opening for edit (or switching to create), reset form so position dropdowns show the saved values
+  useEffect(() => {
+    reset(getDefaultValues(shiftTemplate));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only reset when template identity (edit vs create, or which template) changes
+  }, [shiftTemplate?.id]);
 
   const watchedPositions = watch('requiredPositions') ?? [];
 
@@ -148,16 +160,30 @@ export function ShiftTemplateForm({
     }
   }, [shiftTemplate?.id, shiftTemplate?.requiredLanguages, shiftTemplate?.requiredLanguageRequirements, languages]);
 
-  // For position dropdown: exclude positions already selected in other rows
+  // For position dropdown: exclude positions already selected in other rows; when editing, include current row's position so it shows even before positions load
   const getPositionOptionsForIndex = (index: number) => {
-    if (!positions?.length) return [];
+    const currentId = watchedPositions[index]?.positionId;
     const selectedElsewhere = watchedPositions
       .map((row, i) => (i !== index && row?.positionId ? row.positionId : null))
       .filter((id): id is number => id != null);
-    const currentId = watchedPositions[index]?.positionId;
-    return positions.filter(
-      (p) => p.id === currentId || !selectedElsewhere.includes(p.id)
-    );
+
+    const fromTemplate =
+      shiftTemplate?.requiredPositions?.find((p) => p.positionId === currentId);
+    const baseList = positions?.length
+      ? positions.filter(
+          (p) => p.id === currentId || !selectedElsewhere.includes(p.id)
+        )
+      : fromTemplate
+        ? [{ id: fromTemplate.positionId, name: fromTemplate.positionName ?? `Position ${fromTemplate.positionId}` }]
+        : [];
+
+    if (currentId && fromTemplate && !baseList.some((p) => p.id === currentId)) {
+      return [
+        { id: fromTemplate.positionId, name: fromTemplate.positionName ?? `Position ${fromTemplate.positionId}` },
+        ...baseList,
+      ];
+    }
+    return baseList;
   };
 
   const setLanguageCount = (languageId: number, requiredCount: number) => {

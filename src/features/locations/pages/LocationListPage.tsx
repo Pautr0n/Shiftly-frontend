@@ -11,6 +11,7 @@ import { CompanyPicker } from '../../../components/CompanyPicker';
 import { LocationForm } from '../components/LocationForm';
 import { locationService } from '@/services/location.service';
 import { useEffectiveSession } from '@/features/auth/hooks/useEffectiveSession';
+import { useCanEdit } from '@/features/auth/hooks/useCanEdit';
 import { useEffectiveCompanyId } from '@/features/auth/hooks/useEffectiveCompanyId';
 import type { LocationResponseDto } from '../../../types/api.types';
 import { LAYOUT_SPACING } from '@/utils/constants';
@@ -22,6 +23,7 @@ export function LocationListPage() {
   const [searchParams] = useSearchParams();
   const { effectiveCompanyId, showCompanyPicker, setCompanyId, clearCompanyId } = useEffectiveCompanyId();
   const { session: effectiveSession } = useEffectiveSession();
+  const canEdit = useCanEdit();
   const companyId = effectiveCompanyId;
   const isSuperAdmin = String(effectiveSession?.role ?? '').toUpperCase() === 'SUPERADMIN';
   const urlCompanyId = searchParams.get('companyId');
@@ -95,32 +97,36 @@ export function LocationListPage() {
         <div className="text-sm text-gray-600">{location.address}</div>
       ),
     },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (location: LocationResponseDto) => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(location);
-            }}
-            className="text-blue-600 hover:text-blue-800"
-          >
-            <FiEdit className="h-4 w-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDeleteClick(location.id);
-            }}
-            className="text-red-600 hover:text-red-800"
-          >
-            <FiTrash2 className="h-4 w-4" />
-          </button>
-        </div>
-      ),
-    },
+    ...(canEdit
+      ? [
+          {
+            key: 'actions',
+            header: 'Actions',
+            render: (location: LocationResponseDto) => (
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleEdit(location);
+                  }}
+                  className="text-blue-600 hover:text-blue-800"
+                >
+                  <FiEdit className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteClick(location.id);
+                  }}
+                  className="text-red-600 hover:text-red-800"
+                >
+                  <FiTrash2 className="h-4 w-4" />
+                </button>
+              </div>
+            ),
+          },
+        ]
+      : []),
   ];
 
   // Show company picker when SUPERADMIN and no company selected (primary check + fallback for session timing)
@@ -160,10 +166,12 @@ export function LocationListPage() {
           placeholder="Search by name or address..."
           className="flex-1 min-w-0"
         />
-        <Button onClick={handleCreate}>
-          <FiPlus className="mr-2 h-4 w-4" />
-          Create Location
-        </Button>
+        {canEdit && (
+          <Button onClick={handleCreate}>
+            <FiPlus className="mr-2 h-4 w-4" />
+            Create Location
+          </Button>
+        )}
       </div>
 
       {isLoading ? (

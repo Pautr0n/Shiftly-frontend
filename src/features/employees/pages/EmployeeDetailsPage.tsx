@@ -14,6 +14,7 @@ import { LoadingSpinner } from '../../../components/ui/LoadingSpinner';
 import { employeeService } from '../../../services/employee.service';
 import { shiftTemplateService } from '../../../services/shiftTemplate.service';
 import { useSession } from '../../auth/hooks/useSession';
+import { useCanEdit } from '../../auth/hooks/useCanEdit';
 import { getApiErrorMessage } from '@/utils/errorUtils';
 import toast from 'react-hot-toast';
 import type { EmployeePreferencesRequestDto } from '../../../types/api.types';
@@ -30,6 +31,7 @@ export function EmployeeDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { session } = useSession();
+  const canEdit = useCanEdit();
   const queryClient = useQueryClient();
   const [isEditingPreferences, setIsEditingPreferences] = useState(false);
   const companyId = session?.companyId;
@@ -203,14 +205,16 @@ export function EmployeeDetailsPage() {
               <>
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-sm font-medium text-gray-500">Scheduling Preferences</h3>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleStartEditPreferences}
-                  >
-                    <FiEdit className="mr-2 h-4 w-4" />
-                    Edit
-                  </Button>
+                  {canEdit && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleStartEditPreferences}
+                    >
+                      <FiEdit className="mr-2 h-4 w-4" />
+                      Edit
+                    </Button>
+                  )}
                 </div>
                 <div>
                   <label className="text-sm font-medium text-gray-500">
