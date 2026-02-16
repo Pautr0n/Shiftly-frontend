@@ -54,7 +54,7 @@ Key features include:
 
 1. **Clone this repository:**
    ```bash
-   git clone https://github.com/username/shifterizator-frontend.git
+   git clone https://github.com/Pautr0n/Shifterizator-frontend.git
    ```
 
 2. **Navigate to the project directory:**
@@ -142,20 +142,16 @@ Key features include:
 3. **Deploy the `dist/` folder:**
    Serve the contents of `dist/` with any static file server (e.g. Nginx, Apache, Vercel, Netlify, GitHub Pages).
 
-4. **Using Docker (alternative):**
-   ```dockerfile
-   FROM node:20-alpine AS build
-   WORKDIR /app
-   COPY package*.json ./
-   RUN npm ci
-   COPY . .
-   RUN npm run build
+4. **Using Docker:**
+   The project includes a multi-stage `Dockerfile` and `nginx.conf` for production builds.
 
-   FROM nginx:alpine
-   COPY --from=build /app/dist /usr/share/nginx/html
-   EXPOSE 80
-   CMD ["nginx", "-g", "daemon off;"]
+   **Standalone build:**
+   ```bash
+   docker build --build-arg VITE_API_BASE_URL=http://localhost:8080/api -t shifterizator-frontend .
+   docker run -p 3000:80 shifterizator-frontend
    ```
+
+   **Full stack (with backend):** Add this frontend as a sibling to the backend repo and run `docker-compose up -d --build` from the backend directory. See the backend [DEPLOYMENT.md](https://github.com/Pautr0n/Shifterizator-backend) for details.
 
 ---
 
@@ -194,7 +190,7 @@ Contributions are welcome! Please follow these steps to contribute:
 
 ## 📚 Additional Resources
 
-- **Shifterizator Backend** - [shifterizator-backend](https://github.com/username/shifterizator-backend) - REST API and core logic
+- **Shifterizator Backend** - [shifterizator-backend](https://github.com/Pautr0n/shifterizator-backend) - REST API and core logic
 - **Backend Swagger UI** - Interactive API docs at `http://localhost:8080/swagger-ui.html` when running backend with dev/test profile
 
 ---
